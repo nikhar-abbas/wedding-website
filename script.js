@@ -1,0 +1,155 @@
+const ENDPOINT_URL = "";
+
+const form = document.querySelector("#rsvp-form");
+const invitation = document.querySelector("#invitation");
+const nameInput = document.querySelector("#guest-name");
+const honeypotInput = document.querySelector("#website");
+const nameHint = document.querySelector("#name-hint");
+const interactionHint = document.querySelector("#interaction-hint");
+const answerButtons = [...document.querySelectorAll(".answer-button")];
+const formStatus = document.querySelector("#form-status");
+const errorPanel = document.querySelector("#error-panel");
+const tryAgainButton = document.querySelector("#try-again");
+const thankYou = document.querySelector("#thank-you");
+const thankYouHeading = document.querySelector("#thank-you-heading");
+const thankYouCopy = document.querySelector("#thank-you-copy");
+const changeAnswerButton = document.querySelector("#change-answer");
+
+const mockFailure = new URLSearchParams(window.location.search).get("mock") === "fail";
+
+let isSubmitting = false;
+let lastAnswer = "";
+
+function getValidName() {
+  const name = nameInput.value.trim();
+  const length = Array.from(name).length;
+  return length >= 1 && length <= 80 ? name : "";
+}
+
+function updateNameState() {
+  const name = nameInput.value.trim();
+  const length = Array.from(name).length;
+  const validName = Boolean(getValidName());
+  const disabled = !validName || isSubmitting;
+
+  answerButtons.forEach((button) => {
+    button.disabled = disabled;
+  });
+  nameInput.setAttribute("aria-invalid", String(Boolean(name) && length > 80));
+  nameHint.textContent = length > 80
+    ? "Please keep your name to 80 characters or fewer."
+    : validName
+      ? "Your name is ready."
+      : "Please enter your name to continue.";
+  interactionHint.textContent = isSubmitting
+    ? "Sending your answer…"
+    : validName
+      ? "Choose Yes or No to send your reply."
+      : "Enter your name to enable your answer.";
+}
+
+function beginSubmission(answer) {
+  const name = getValidName();
+  if (!name || isSubmitting) return;
+
+  lastAnswer = answer;
+  submitAnswer({ name, answer, website: honeypotInput.value });
+}
+
+async function submitAnswer(payload) {
+  isSubmitting = true;
+  errorPanel.hidden = true;
+  formStatus.textContent = "Sending your answer…";
+  nameInput.disabled = true;
+  invitation.setAttribute("aria-busy", "true");
+  updateNameState();
+
+  try {
+    await submitResponse(payload);
+    showThankYou(payload.name, payload.answer);
+  } catch {
+    isSubmitting = false;
+    nameInput.disabled = false;
+    invitation.setAttribute("aria-busy", "false");
+    formStatus.textContent = "We couldn’t send your answer just now.";
+    errorPanel.hidden = false;
+    updateNameState();
+    tryAgainButton.focus();
+  }
+}
+
+function showThankYou(name, answer) {
+  const copy = answer === "yes"
+    ? thankYouCopy.dataset.copyYes
+    : thankYouCopy.dataset.copyNo;
+
+  thankYouCopy.textContent = copy.replace("{name}", name);
+  invitation.hidden = true;
+  thankYou.hidden = false;
+  thankYouHeading.focus();
+}
+
+function returnToForm() {
+  isSubmitting = false;
+  invitation.setAttribute("aria-busy", "false");
+  errorPanel.hidden = true;
+  formStatus.textContent = "";
+  nameInput.disabled = false;
+  invitation.hidden = false;
+  thankYou.hidden = true;
+  updateNameState();
+  nameInput.focus();
+}
+
+nameInput.addEventListener("input", () => {
+  if (isSubmitting) return;
+  errorPanel.hidden = true;
+  formStatus.textContent = "";
+  updateNameState();
+});
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+});
+
+answerButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    beginSubmission(button.dataset.answer);
+  });
+});
+
+tryAgainButton.addEventListener("click", () => {
+  errorPanel.hidden = true;
+  formStatus.textContent = "";
+  updateNameState();
+  (lastAnswer === "yes" ? answerButtons[1] : answerButtons[0]).focus();
+});
+
+changeAnswerButton.addEventListener("click", returnToForm);
+
+updateNameState();
+
+function submitResponse(payload) {
+  if (!ENDPOINT_URL) return submitMockResponse();
+
+  return fetch(ENDPOINT_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  }).then((response) => {
+    if (!response.ok) throw new Error("Submission failed");
+    return response;
+  });
+}
+
+function submitMockResponse() {
+  return new Promise((resolve, reject) => {
+    window.setTimeout(() => {
+      if (mockFailure) {
+        reject(new Error("Mock submission failed"));
+      } else {
+        resolve({ ok: true });
+      }
+    }, 800);
+  });
+}

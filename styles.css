@@ -1,0 +1,352 @@
+@font-face {
+  font-family: "Open Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("assets/fonts/open-sans-variable-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Fredoka";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("assets/fonts/fredoka-variable-latin.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: light;
+  --plum: #3d2c44;
+  --purple: #755982;
+  --purple-dark: #60476b;
+  --purple-soft: #e5dbe9;
+  --lavender-cream: #f6f1f7;
+  --paper: #fffdfd;
+  --muted: #615669;
+  --focus: #4f3560;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--lavender-cream);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  overflow-x: hidden;
+  color: var(--plum);
+  background:
+    radial-gradient(ellipse at 50% 0%, #fcf9fc 0, transparent 58%),
+    var(--lavender-cream);
+  font-family: "Open Sans", system-ui, -apple-system, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+.invitation-shell {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 0.625rem;
+  isolation: isolate;
+}
+
+.invitation-card {
+  position: relative;
+  display: flex;
+  width: min(100%, 43rem);
+  min-height: calc(100vh - 1.25rem);
+  min-height: calc(100dvh - 1.25rem);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1.05rem, 3.2vh, 2rem) clamp(1.15rem, 6vw, 3.5rem);
+  border: 1px solid #e4d9e7;
+  border-radius: 1.35rem;
+  background: var(--paper);
+  box-shadow: 0 1.4rem 4rem rgb(61 44 68 / 13%);
+  text-align: center;
+}
+
+.invitation-card:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+}
+
+.eyebrow {
+  margin: 0 0 0.45rem;
+  color: var(--purple-dark);
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+h1,
+h2 {
+  margin: 0;
+  color: var(--plum);
+  font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  font-weight: 500;
+  line-height: 1.08;
+}
+
+h1 {
+  font-size: clamp(2.7rem, 10vw, 4.4rem);
+  letter-spacing: -0.035em;
+}
+
+h2 {
+  font-size: clamp(2.7rem, 10vw, 4.25rem);
+  letter-spacing: -0.025em;
+}
+
+.event-details {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.15rem 0.65rem;
+  margin: 0.75rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.detail-separator {
+  color: var(--purple);
+}
+
+.ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  margin: 1.05rem auto 0.95rem;
+}
+
+.ornament::before,
+.ornament::after {
+  width: 2.3rem;
+  height: 1px;
+  background: #bba9c3;
+  content: "";
+}
+
+.ornament span {
+  width: 0.34rem;
+  height: 0.34rem;
+  border: 1px solid var(--purple);
+  border-radius: 50%;
+}
+
+.ornament span:nth-child(2) {
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--purple-soft);
+}
+
+.invitation-copy {
+  max-width: 27rem;
+  margin: 0 auto;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+
+#rsvp-form {
+  width: min(100%, 29rem);
+  margin-top: clamp(0.95rem, 2.6vh, 1.45rem);
+  text-align: left;
+}
+
+.name-field label,
+.attendance-field legend {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--plum);
+  font-weight: 700;
+}
+
+.name-field input {
+  display: block;
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid #8f8097;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: var(--plum);
+}
+
+.name-field input:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.name-field input:focus-visible {
+  border-color: var(--purple-dark);
+}
+
+.field-hint,
+.interaction-hint {
+  margin: 0.32rem 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.attendance-field {
+  min-width: 0;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.attendance-field legend {
+  padding: 0;
+  margin-bottom: 0;
+}
+
+.interaction-hint {
+  min-height: 1.35rem;
+  margin: 0.12rem 0 0.55rem;
+  text-align: center;
+}
+
+.answer-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.answer-button {
+  min-height: 3.25rem;
+  border: 2px solid var(--purple);
+  border-radius: 0.7rem;
+  background: var(--purple);
+  color: #fff;
+  box-shadow: 0 0.35rem 0.8rem rgb(61 44 68 / 13%);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.answer-button:hover:not(:disabled) {
+  border-color: var(--purple-dark);
+  background: var(--purple-dark);
+}
+
+.answer-button:active:not(:disabled) {
+  box-shadow: 0 0.15rem 0.35rem rgb(61 44 68 / 15%);
+}
+
+.answer-button:disabled {
+  border-color: #aaa0ae;
+  background: #f1eef2;
+  color: #5e5563;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.form-status {
+  min-height: 1.4rem;
+  margin: 0.55rem 0 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.error-panel {
+  margin-top: 0.35rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #a66a70;
+  border-radius: 0.55rem;
+  background: #fff6f5;
+  color: #612e34;
+  text-align: center;
+}
+
+.error-panel p {
+  margin: 0 0 0.25rem;
+}
+
+.text-button {
+  min-height: 2.65rem;
+  padding: 0.4rem 0.7rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: transparent;
+  color: var(--purple-dark);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.text-button:hover {
+  color: var(--plum);
+  background: #f2ebf4;
+}
+
+.thank-you-card {
+  padding-top: clamp(2rem, 8vh, 5rem);
+  padding-bottom: clamp(2rem, 8vh, 5rem);
+}
+
+.thank-you-copy {
+  margin: 1.1rem 0 0.8rem;
+  color: var(--muted);
+  font-size: 1.04rem;
+}
+
+.change-answer-button {
+  margin-top: 0.2rem;
+}
+
+.honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (min-width: 600px) {
+  .invitation-shell {
+    padding: 0.9rem;
+  }
+
+  .invitation-card {
+    min-height: calc(100vh - 1.8rem);
+    min-height: calc(100dvh - 1.8rem);
+    border-radius: 1.65rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
