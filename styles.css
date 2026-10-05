@@ -7,11 +7,11 @@
 }
 
 @font-face {
-  font-family: "Fredoka";
+  font-family: "Magone";
   font-style: normal;
-  font-weight: 400 700;
+  font-weight: 400;
   font-display: swap;
-  src: url("assets/fonts/fredoka-variable-latin.woff2") format("woff2");
+  src: url("assets/fonts/magone-personal-use-only.ttf") format("truetype");
 }
 
 :root {
@@ -33,7 +33,7 @@
 html {
   min-width: 320px;
   min-height: 100%;
-  background: var(--lavender-cream);
+  background: #9b8aa5;
 }
 
 body {
@@ -43,9 +43,7 @@ body {
   margin: 0;
   overflow-x: hidden;
   color: var(--plum);
-  background:
-    radial-gradient(ellipse at 50% 0%, #fcf9fc 0, transparent 58%),
-    var(--lavender-cream);
+  background: #9b8aa5;
   font-family: "Open Sans", system-ui, -apple-system, sans-serif;
   font-size: 1rem;
   line-height: 1.55;
@@ -61,6 +59,7 @@ button {
 }
 
 .invitation-shell {
+  position: relative;
   display: grid;
   min-height: 100vh;
   min-height: 100dvh;
@@ -69,10 +68,35 @@ button {
   isolation: isolate;
 }
 
+.invitation-shell::before,
+.invitation-shell::after {
+  position: fixed;
+  z-index: -2;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+}
+
+.invitation-shell::before {
+  background-color: #9b8aa5;
+  background-image: url("assets/photos/background.jpg");
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.invitation-shell::after {
+  z-index: -1;
+  background:
+    linear-gradient(125deg, rgb(54 35 67 / 47%), rgb(116 82 128 / 28%) 48%, rgb(36 25 47 / 42%)),
+    rgb(111 80 124 / 13%);
+}
+
 .invitation-card {
   position: relative;
   display: flex;
   width: min(100%, 43rem);
+  min-width: 0;
   min-height: calc(100vh - 1.25rem);
   min-height: calc(100dvh - 1.25rem);
   flex-direction: column;
@@ -91,6 +115,13 @@ button {
   outline-offset: 4px;
 }
 
+h1:focus-visible,
+h2:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 4px;
+  border-radius: 0.2rem;
+}
+
 .eyebrow {
   margin: 0 0 0.45rem;
   color: var(--purple-dark);
@@ -102,11 +133,13 @@ button {
 
 h1,
 h2 {
+  max-width: 100%;
   margin: 0;
   color: var(--plum);
-  font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
-  font-weight: 500;
+  font-family: "Magone", "Open Sans", system-ui, sans-serif;
+  font-weight: 400;
   line-height: 1.08;
+  overflow-wrap: anywhere;
 }
 
 h1 {
@@ -340,6 +373,16 @@ button:focus-visible {
     min-height: calc(100vh - 1.8rem);
     min-height: calc(100dvh - 1.8rem);
     border-radius: 1.65rem;
+  }
+}
+
+@media (max-width: 599px) {
+  .invitation-shell::before {
+    background-position: 50% 38%;
+  }
+
+  h1 {
+    font-size: clamp(2.15rem, 12vw, 3rem);
   }
 }
 
