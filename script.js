@@ -84,8 +84,9 @@ function showThankYou(name, answer) {
     : thankYouCopy.dataset.copyNo;
 
   thankYouCopy.textContent = copy.replace("{name}", name);
-  invitation.hidden = true;
+  form.hidden = true;
   thankYou.hidden = false;
+  invitation.setAttribute("aria-busy", "false");
   thankYouHeading.focus();
 }
 
@@ -95,7 +96,7 @@ function returnToForm() {
   errorPanel.hidden = true;
   formStatus.textContent = "";
   nameInput.disabled = false;
-  invitation.hidden = false;
+  form.hidden = false;
   thankYou.hidden = true;
   updateNameState();
   nameInput.focus();
@@ -141,6 +142,32 @@ function submitResponse(payload) {
     return response;
   });
 }
+
+const revealSections = [...document.querySelectorAll(".reveal")];
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+if ("IntersectionObserver" in window && !reducedMotion) {
+  revealSections.forEach((section) => section.classList.add("reveal-pending"));
+
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-visible");
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+
+  revealSections.forEach((section) => revealObserver.observe(section));
+} else {
+  revealSections.forEach((section) => section.classList.add("is-visible"));
+}
+
+const updateScrollCue = () => {
+  document.body.classList.toggle("has-scrolled", window.scrollY > 16);
+};
+
+window.addEventListener("scroll", updateScrollCue, { passive: true });
+updateScrollCue();
 
 function submitMockResponse() {
   return new Promise((resolve, reject) => {

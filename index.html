@@ -14,19 +14,20 @@
   </head>
   <body>
     <main class="invitation-shell">
-      <section
-        class="invitation-card"
-        id="invitation"
-        aria-labelledby="couple-names"
-        aria-describedby="interaction-hint"
-      >
-        <p class="eyebrow">We're building something beautiful</p>
-        <h1 id="couple-names">Maye <span aria-hidden="true">&amp;</span> Nikhar</h1>
-        <p class="event-details">
-          <span>Saturday, June 6, 2027</span>
-          <span class="detail-separator" aria-hidden="true">·</span>
-          <span>Somewhere Lovely</span>
-        </p>
+      <section class="page-section intro-section reveal" id="intro" aria-labelledby="couple-names">
+        <div class="content-column intro-content">
+          <p class="eyebrow">We're building something beautiful</p>
+          <h1 id="couple-names">Maye <span aria-hidden="true">&amp;</span> Nikhar</h1>
+          <p class="event-details">
+            <span>Saturday, June 6, 2027</span>
+            <span class="detail-separator" aria-hidden="true">·</span>
+            <span>Somewhere Lovely</span>
+          </p>
+        </div>
+        <span class="scroll-cue" aria-hidden="true"><span></span><span></span></span>
+      </section>
+
+      <section class="page-section image-section reveal" id="image" aria-label="Wedding illustration">
         <img
           class="invitation-image"
           src="assets/photos/Watercolor2.jpg"
@@ -36,73 +37,81 @@
           loading="eager"
           decoding="async"
         >
-        <div class="ornament" aria-hidden="true"><span></span><span></span><span></span></div>
-        <p class="invitation-copy">
-          We are getting married and would love to celebrate with you. 
-          <br><br>
-          We understand that Denmark is far from home, and would love to know if you would consider making the journey to join us. 
-          <br><br>
-          A response here is not a commitment, it simply helps us plan a bit better.
-        </p>
-
-        <form id="rsvp-form" novalidate>
-          <div class="name-field">
-            <label for="guest-name">Your name</label>
-            <input
-              id="guest-name"
-              name="name"
-              type="text"
-              autocomplete="name"
-              maxlength="160"
-              required
-              aria-describedby="name-hint interaction-hint"
-            >
-            <p class="field-hint" id="name-hint">Please enter your name to continue.</p>
-          </div>
-
-          <div class="honeypot" aria-hidden="true">
-            <label for="website">Leave this field empty</label>
-            <input
-              id="website"
-              name="website"
-              type="text"
-              tabindex="-1"
-              autocomplete="off"
-            >
-          </div>
-
-          <fieldset class="attendance-field">
-            <legend>Is attending a wedding in Denmark a possibility for you?</legend>
-            <p class="interaction-hint" id="interaction-hint" aria-live="polite">
-              Enter your name to enable your answer.
-            </p>
-            <div class="answer-buttons" aria-label="Choose your answer">
-              <button type="button" class="answer-button" data-answer="no" disabled>No</button>
-              <button type="button" class="answer-button" data-answer="yes" disabled>Yes</button>
-            </div>
-          </fieldset>
-
-          <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-          <div class="error-panel" id="error-panel" hidden>
-            <p id="error-message">We couldn’t send your answer just now. Please try again.</p>
-            <button type="button" class="text-button" id="try-again">Try again</button>
-          </div>
-        </form>
       </section>
 
-      <section class="invitation-card thank-you-card" id="thank-you" aria-labelledby="thank-you-heading" hidden>
-        <p class="eyebrow">Your reply is received</p>
-        <h2 id="thank-you-heading" tabindex="-1">Thank you</h2>
-        <p
-          class="thank-you-copy"
-          id="thank-you-copy"
-          aria-live="polite"
-          data-copy-yes="Wonderful, {name}! We can't wait to celebrate with you."
-          data-copy-no="We'll miss you, {name}. Thank you for letting us know."
-        ></p>
-        <button type="button" class="text-button change-answer-button" id="change-answer">
-          Change my answer
-        </button>
+      <section class="page-section text-section reveal" id="text" aria-labelledby="invitation-copy">
+        <div class="content-column">
+          <div class="ornament" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="invitation-copy" id="invitation-copy">
+            <p>We are getting married and would love to celebrate with you.</p>
+            <p>We understand that Denmark is far from home, and would love to know if you would consider making the journey to join us.</p>
+            <p>A response here is not a commitment, it simply helps us plan a bit better.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-section response-section reveal" id="response" aria-labelledby="response-heading">
+        <div class="content-column response-content" id="invitation">
+          <h2 id="response-heading" class="sr-only">Let us know if you can join us</h2>
+          <form id="rsvp-form" novalidate>
+            <div class="name-field">
+              <label for="guest-name">Your name</label>
+              <input
+                id="guest-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                maxlength="160"
+                required
+                aria-describedby="name-hint interaction-hint"
+              >
+              <p class="field-hint" id="name-hint">Please enter your name to continue.</p>
+            </div>
+
+            <div class="honeypot" aria-hidden="true">
+              <label for="website">Leave this field empty</label>
+              <input
+                id="website"
+                name="website"
+                type="text"
+                tabindex="-1"
+                autocomplete="off"
+              >
+            </div>
+
+            <fieldset class="attendance-field">
+              <legend>Is attending a wedding in Denmark a possibility for you?</legend>
+              <p class="interaction-hint" id="interaction-hint" aria-live="polite">
+                Enter your name to enable your answer.
+              </p>
+              <div class="answer-buttons" aria-label="Choose your answer">
+                <button type="button" class="answer-button" data-answer="no" disabled>No</button>
+                <button type="button" class="answer-button" data-answer="yes" disabled>Yes</button>
+              </div>
+            </fieldset>
+
+            <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+            <div class="error-panel" id="error-panel" hidden>
+              <p id="error-message">We couldn’t send your answer just now. Please try again.</p>
+              <button type="button" class="text-button" id="try-again">Try again</button>
+            </div>
+          </form>
+
+          <div class="thank-you-state" id="thank-you" aria-labelledby="thank-you-heading" hidden>
+            <p class="eyebrow">Your reply is received</p>
+            <h2 id="thank-you-heading" tabindex="-1">Thank you</h2>
+            <p
+              class="thank-you-copy"
+              id="thank-you-copy"
+              aria-live="polite"
+              data-copy-yes="Wonderful, {name}! We can't wait to celebrate with you."
+              data-copy-no="We'll miss you, {name}. Thank you for letting us know."
+            ></p>
+            <button type="button" class="text-button change-answer-button" id="change-answer">
+              Change my answer
+            </button>
+          </div>
+        </div>
       </section>
     </main>
   </body>
