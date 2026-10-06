@@ -21,7 +21,8 @@
   --purple-dark: #60476b;
   --purple-soft: #e5dbe9;
   --lavender-cream: #f6f1f7;
-  --paper: #fffdfd;
+  --paper: #fbf8f2;
+  --paper-edge: #f0e8dc;
   --muted: #615669;
   --focus: #4f3560;
 }
@@ -33,7 +34,7 @@
 html {
   min-width: 320px;
   min-height: 100%;
-  background: #9b8aa5;
+  background: var(--paper-edge);
 }
 
 body {
@@ -43,7 +44,7 @@ body {
   margin: 0;
   overflow-x: hidden;
   color: var(--plum);
-  background: #9b8aa5;
+  background: var(--paper-edge);
   font-family: "Open Sans", system-ui, -apple-system, sans-serif;
   font-size: 1rem;
   line-height: 1.55;
@@ -59,38 +60,11 @@ button {
 }
 
 .invitation-shell {
-  position: relative;
   display: grid;
   min-height: 100vh;
   min-height: 100dvh;
   place-items: center;
-  padding: 0.625rem;
-  isolation: isolate;
-}
-
-.invitation-shell::before,
-.invitation-shell::after {
-  position: fixed;
-  z-index: -2;
-  inset: 0;
-  pointer-events: none;
-  content: "";
-}
-
-.invitation-shell::before {
-  background-color: #9b8aa5;
-  background-image: url("assets/photos/Watercolor2.jpg");
-  background-position: center center;
-  background-repeat: no-repeat;
-  background-size: cover;
-  background-size: 50% auto;
-}
-
-.invitation-shell::after {
-  z-index: -1;
-  background:
-    linear-gradient(125deg, rgb(54 35 67 / 47%), rgb(116 82 128 / 28%) 48%, rgb(36 25 47 / 42%)),
-    rgb(111 80 124 / 13%);
+  padding: clamp(1rem, 3vw, 2rem);
 }
 
 .invitation-card {
@@ -98,18 +72,13 @@ button {
   display: flex;
   width: min(100%, 43rem);
   min-width: 0;
-  min-height: calc(100vh - 1.25rem);
-  min-height: calc(100dvh - 1.25rem);
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: clamp(1.05rem, 3.2vh, 2rem) clamp(1.15rem, 6vw, 3.5rem);
-  border: 1px solid #e4d9e7;
-  border-radius: 1.35rem;
+  padding: clamp(1.5rem, 4vw, 3rem) clamp(1.15rem, 6vw, 3.5rem);
+  border: 1px solid var(--purple-dark);
   background: var(--paper);
-  box-shadow: 0 1.4rem 4rem rgb(61 44 68 / 13%);
+  box-shadow: 4px 4px 0 var(--purple-soft);
   text-align: center;
-  background: rgba(255, 253, 253, 0.5);
 }
 
 .invitation-card:focus-visible {
@@ -119,9 +88,9 @@ button {
 
 h1:focus-visible,
 h2:focus-visible {
-  outline: 3px solid var(--focus);
+  outline: 2px solid var(--focus);
   outline-offset: 4px;
-  border-radius: 0.2rem;
+  border-radius: 0;
 }
 
 .eyebrow {
@@ -164,6 +133,14 @@ h2 {
   font-size: 0.9rem;
 }
 
+.invitation-image {
+  display: block;
+  width: min(100%, 40rem);
+  height: auto;
+  margin: 1.3rem auto 0;
+  mix-blend-mode: multiply;
+}
+
 .detail-separator {
   color: var(--purple);
 }
@@ -188,7 +165,7 @@ h2 {
   width: 0.34rem;
   height: 0.34rem;
   border: 1px solid var(--purple);
-  border-radius: 50%;
+  transform: rotate(45deg);
 }
 
 .ornament span:nth-child(2) {
@@ -223,15 +200,15 @@ h2 {
   width: 100%;
   min-height: 2.9rem;
   padding: 0.55rem 0.8rem;
-  border: 1px solid #8f8097;
-  border-radius: 0.5rem;
-  background: #fff;
+  border: 1px solid var(--plum);
+  border-radius: 0;
+  background: var(--paper);
   color: var(--plum);
 }
 
 .name-field input:focus-visible,
 button:focus-visible {
-  outline: 3px solid var(--focus);
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -272,11 +249,10 @@ button:focus-visible {
 
 .answer-button {
   min-height: 3.25rem;
-  border: 2px solid var(--purple);
-  border-radius: 0.7rem;
+  border: 1px solid var(--purple-dark);
+  border-radius: 0;
   background: var(--purple);
   color: #fff;
-  box-shadow: 0 0.35rem 0.8rem rgb(61 44 68 / 13%);
   font-weight: 700;
   letter-spacing: 0.02em;
 }
@@ -287,15 +263,15 @@ button:focus-visible {
 }
 
 .answer-button:active:not(:disabled) {
-  box-shadow: 0 0.15rem 0.35rem rgb(61 44 68 / 15%);
+  transform: translate(1px, 1px);
 }
 
 .answer-button:disabled {
-  border-color: #aaa0ae;
-  background: #f1eef2;
-  color: #5e5563;
-  box-shadow: none;
+  border-color: #9a8d9e;
+  background: #e7e0e7;
+  color: #655b69;
   cursor: not-allowed;
+  opacity: 0.75;
 }
 
 .form-status {
@@ -310,7 +286,6 @@ button:focus-visible {
   margin-top: 0.35rem;
   padding: 0.65rem 0.85rem;
   border: 1px solid #a66a70;
-  border-radius: 0.55rem;
   background: #fff6f5;
   color: #612e34;
   text-align: center;
@@ -324,7 +299,7 @@ button:focus-visible {
   min-height: 2.65rem;
   padding: 0.4rem 0.7rem;
   border: 0;
-  border-radius: 0.35rem;
+  border-radius: 0;
   background: transparent;
   color: var(--purple-dark);
   font-weight: 700;
@@ -368,21 +343,11 @@ button:focus-visible {
 
 @media (min-width: 600px) {
   .invitation-shell {
-    padding: 0.9rem;
-  }
-
-  .invitation-card {
-    min-height: calc(100vh - 1.8rem);
-    min-height: calc(100dvh - 1.8rem);
-    border-radius: 1.65rem;
+    padding: 2rem;
   }
 }
 
 @media (max-width: 599px) {
-  .invitation-shell::before {
-    background-position: 50% 38%;
-  }
-
   h1 {
     font-size: clamp(2.15rem, 12vw, 3rem);
   }
