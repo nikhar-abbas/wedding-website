@@ -1,4 +1,4 @@
-const ENDPOINT_URL = "";
+const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbySbdG-N9Ej3UKeiR4ANtjmE4n0L-E2-Chr4oeCJal0OvuRrVCcWe--vhlTi5s-n3Qj/exec";
 
 const form = document.querySelector("#rsvp-form");
 const invitation = document.querySelector("#invitation");
@@ -155,13 +155,22 @@ updateNameState();
 function submitResponse(payload) {
   if (!ENDPOINT_URL) return submitMockResponse();
 
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), 15000);
+
   return fetch(ENDPOINT_URL, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(payload),
+    signal: controller.signal,
   }).then((response) => {
     if (!response.ok) throw new Error("Submission failed");
-    return response;
+    return response.json();
+  }).then((result) => {
+    if (!result || result.ok !== true) throw new Error("Submission rejected");
+    return result;
+  }).finally(() => {
+    window.clearTimeout(timeoutId);
   });
 }
 
