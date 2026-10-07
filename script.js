@@ -4,7 +4,6 @@ const form = document.querySelector("#rsvp-form");
 const invitation = document.querySelector("#invitation");
 const nameInput = document.querySelector("#guest-name");
 const honeypotInput = document.querySelector("#website");
-const nameHint = document.querySelector("#name-hint");
 const interactionHint = document.querySelector("#interaction-hint");
 const answerButtons = [...document.querySelectorAll(".answer-button")];
 const formStatus = document.querySelector("#form-status");
@@ -19,6 +18,32 @@ const mockFailure = new URLSearchParams(window.location.search).get("mock") === 
 
 let isSubmitting = false;
 let lastAnswer = "";
+
+const revealSections = [...document.querySelectorAll(".reveal")];
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+if ("IntersectionObserver" in window && !reducedMotion) {
+  revealSections.forEach((section) => section.classList.add("reveal-pending"));
+
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-visible");
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+
+  revealSections.forEach((section) => revealObserver.observe(section));
+} else {
+  revealSections.forEach((section) => section.classList.add("is-visible"));
+}
+
+const updateScrollCue = () => {
+  document.body.classList.toggle("has-scrolled", window.scrollY > 16);
+};
+
+window.addEventListener("scroll", updateScrollCue, { passive: true });
+updateScrollCue();
 
 function getValidName() {
   const name = nameInput.value.trim();
@@ -36,16 +61,13 @@ function updateNameState() {
     button.disabled = disabled;
   });
   nameInput.setAttribute("aria-invalid", String(Boolean(name) && length > 80));
-  nameHint.textContent = length > 80
+  interactionHint.textContent = length > 80
     ? "Please keep your name to 80 characters or fewer."
-    : validName
-      ? "Your name is ready."
-      : "Please enter your name to continue.";
-  interactionHint.textContent = isSubmitting
-    ? "Sending your answer…"
-    : validName
-      ? "Choose Yes or No to send your reply."
-      : "Enter your name to enable your answer.";
+    : isSubmitting
+      ? "Sending your answer…"
+      : validName
+        ? "Choose Yes or No to send your reply."
+        : "Enter your name to enable your answer.";
 }
 
 function beginSubmission(answer) {
@@ -142,32 +164,6 @@ function submitResponse(payload) {
     return response;
   });
 }
-
-const revealSections = [...document.querySelectorAll(".reveal")];
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-if ("IntersectionObserver" in window && !reducedMotion) {
-  revealSections.forEach((section) => section.classList.add("reveal-pending"));
-
-  const revealObserver = new IntersectionObserver((entries, observer) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add("is-visible");
-      observer.unobserve(entry.target);
-    });
-  }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
-
-  revealSections.forEach((section) => revealObserver.observe(section));
-} else {
-  revealSections.forEach((section) => section.classList.add("is-visible"));
-}
-
-const updateScrollCue = () => {
-  document.body.classList.toggle("has-scrolled", window.scrollY > 16);
-};
-
-window.addEventListener("scroll", updateScrollCue, { passive: true });
-updateScrollCue();
 
 function submitMockResponse() {
   return new Promise((resolve, reject) => {
