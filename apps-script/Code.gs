@@ -79,13 +79,9 @@ function doPost(e) {
 }
 
 function handleAddress(name, rawAddress) {
-  if (typeof rawAddress !== "string") return jsonResponse({ ok: false, error: "invalid_address" });
-  var address = rawAddress
-    .replace(/[\u0000-\u0009\u000B-\u001F\u007F-\u009F]/g, "")
-    .replace(/[ \t]+/g, " ")
-    .trim();
-  var length = Array.from(address).length;
-  if (length < 1 || length > 300) return jsonResponse({ ok: false, error: "invalid_address" });
+  var addressResult = validateAddress(rawAddress);
+  if (!addressResult.ok) return jsonResponse({ ok: false, error: "invalid_address" });
+  var address = addressResult.value;
 
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return jsonResponse({ ok: false, error: "busy" });
@@ -127,16 +123,50 @@ function validateName(value) {
     return { ok: false, error: "invalid_name" };
   }
 
-  var cleaned = value
-    .replace(/[\u0000-\u001F\u007F-\u009F]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
+  var cleaned = normalizeName(value);
   var length = Array.from(cleaned).length;
 
   if (length < 1 || length > 80) {
     return { ok: false, error: "invalid_name" };
   }
   return { ok: true, value: cleaned };
+}
+
+// Same rules as validateAddress in script.js: 5-300 characters, at least one
+// digit and one letter, and at least two words. Keep the two in sync.
+function validateAddress(value) {
+  if (typeof value !== "string") {
+    return { ok: false, error: "invalid_address" };
+  }
+
+  var address = normalizeAddress(value);
+  var length = Array.from(address).length;
+  var isValid = length >= 5 &&
+    length <= 300 &&
+    /\d/.test(address) &&
+    /\p{L}/u.test(address) &&
+    address.split(/\s+/).length >= 2;
+
+  return isValid
+    ? { ok: true, value: address }
+    : { ok: false, error: "invalid_address" };
+}
+
+function normalizeName(value) {
+  return value
+    .replace(/[\u0000-\u001F\u007F-\u009F]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function normalizeAddress(value) {
+  return value
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g, "")
+    .split("\n")
+    .map(function (line) { return line.replace(/\s+/g, " ").trim(); })
+    .filter(function (line) { return line.length > 0; })
+    .join("\n");
 }
 
 function guardSpreadsheetFormula(name) {

@@ -57,34 +57,39 @@
           </div>
         </section>
 
+        <section class="page-section name-section" aria-label="Your name">
+          <div class="content-column">
+            <div class="name-field">
+              <label for="guest-name">Your name</label>
+              <input
+                id="guest-name"
+                name="name"
+                type="text"
+                autocomplete="name"
+                maxlength="160"
+                required
+                aria-describedby="name-error interaction-hint"
+              >
+              <p class="field-error" id="name-error" aria-live="polite"></p>
+            </div>
+
+            <div class="honeypot" aria-hidden="true">
+              <label for="website">Leave this field empty</label>
+              <input
+                id="website"
+                name="website"
+                type="text"
+                tabindex="-1"
+                autocomplete="off"
+              >
+            </div>
+          </div>
+        </section>
+
         <section class="page-section response-section" id="response" aria-labelledby="response-heading">
           <div class="content-column response-content" id="invitation">
             <h2 id="response-heading" class="sr-only">Let us know if you can join us</h2>
             <form id="rsvp-form" novalidate>
-              <div class="name-field">
-                <label for="guest-name">Your name</label>
-                <input
-                  id="guest-name"
-                  name="name"
-                  type="text"
-                  autocomplete="name"
-                  maxlength="160"
-                  required
-                  aria-describedby="interaction-hint"
-                >
-              </div>
-
-              <div class="honeypot" aria-hidden="true">
-                <label for="website">Leave this field empty</label>
-                <input
-                  id="website"
-                  name="website"
-                  type="text"
-                  tabindex="-1"
-                  autocomplete="off"
-                >
-              </div>
-
               <fieldset class="attendance-field">
                 <legend>Is attending a wedding in Denmark a possibility for you?</legend>
                 <p class="interaction-hint" id="interaction-hint" aria-live="polite">
@@ -125,17 +130,19 @@
             <form id="address-form" novalidate>
               <h2 id="address-heading">What is your address?</h2>
               <div class="name-field">
-                <label for="address-name">Your name</label>
-                <input id="address-name" name="name" type="text" autocomplete="name" maxlength="160" required>
-              </div>
-              <div class="name-field">
                 <label for="address-input">Your address</label>
-                <textarea id="address-input" name="address" rows="3" autocomplete="street-address" maxlength="400" required></textarea>
+                <textarea
+                  id="address-input"
+                  name="address"
+                  rows="3"
+                  autocomplete="street-address"
+                  maxlength="400"
+                  required
+                  aria-describedby="address-error address-hint"
+                ></textarea>
+                <p class="field-error" id="address-error" aria-live="polite"></p>
               </div>
-              <div class="honeypot" aria-hidden="true">
-                <label for="address-website">Leave this field empty</label>
-                <input id="address-website" name="website" type="text" tabindex="-1" autocomplete="off">
-              </div>
+              <p class="interaction-hint" id="address-hint" aria-live="polite"></p>
               <button type="submit" class="submit-button" id="address-submit" disabled>Send address</button>
               <p class="form-status" id="address-status" role="status" aria-live="polite"></p>
             </form>
