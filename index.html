@@ -39,13 +39,11 @@
           >
         </section>
 
-        <a class="scroll-link" href="#details">
-          <span class="sr-only">Continue to details and RSVP</span>
-          <span class="scroll-chevron" aria-hidden="true"></span>
-        </a>
+        <a class="scroll-link" href="#details" id="open-details" role="button" aria-haspopup="dialog">What is your address?</a>
       </div>
 
-      <div class="details-screen" id="details">
+      <dialog class="details-dialog" id="details" aria-label="Invitation details, RSVP and address">
+        <button type="button" class="dialog-close" id="close-details" aria-label="Close">&times;</button>
         <section class="page-section text-section" id="text" aria-labelledby="invitation-copy">
           <div class="content-column">
             <div class="ornament" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -121,7 +119,29 @@
             </div>
           </div>
         </section>
-      </div>
+
+        <section class="page-section address-section" aria-labelledby="address-heading">
+          <div class="content-column">
+            <form id="address-form" novalidate>
+              <h2 id="address-heading">What is your address?</h2>
+              <div class="name-field">
+                <label for="address-name">Your name</label>
+                <input id="address-name" name="name" type="text" autocomplete="name" maxlength="160" required>
+              </div>
+              <div class="name-field">
+                <label for="address-input">Your address</label>
+                <textarea id="address-input" name="address" rows="3" autocomplete="street-address" maxlength="400" required></textarea>
+              </div>
+              <div class="honeypot" aria-hidden="true">
+                <label for="address-website">Leave this field empty</label>
+                <input id="address-website" name="website" type="text" tabindex="-1" autocomplete="off">
+              </div>
+              <button type="submit" class="submit-button" id="address-submit" disabled>Send address</button>
+              <p class="form-status" id="address-status" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+        </section>
+      </dialog>
     </main>
   </body>
 </html>

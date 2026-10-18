@@ -159,3 +159,62 @@ function submitMockResponse() {
     }, 800);
   });
 }
+
+const detailsDialog = document.querySelector("#details");
+const openDetails = document.querySelector("#open-details");
+const closeDetails = document.querySelector("#close-details");
+
+openDetails.addEventListener("click", (event) => {
+  event.preventDefault();
+  detailsDialog.showModal();
+});
+
+closeDetails.addEventListener("click", () => detailsDialog.close());
+
+detailsDialog.addEventListener("click", (event) => {
+  if (event.target === detailsDialog) detailsDialog.close();
+});
+
+const addressForm = document.querySelector("#address-form");
+const addressName = document.querySelector("#address-name");
+const addressInput = document.querySelector("#address-input");
+const addressHoneypot = document.querySelector("#address-website");
+const addressSubmit = document.querySelector("#address-submit");
+const addressStatus = document.querySelector("#address-status");
+
+function getAddressPayload() {
+  const name = addressName.value.trim();
+  const address = addressInput.value.trim();
+  const nameLength = Array.from(name).length;
+  const addressLength = Array.from(address).length;
+  if (nameLength < 1 || nameLength > 80 || addressLength < 1 || addressLength > 300) return null;
+  return { type: "address", name, address, website: addressHoneypot.value };
+}
+
+function updateAddressState() {
+  addressSubmit.disabled = !getAddressPayload();
+}
+
+[addressName, addressInput].forEach((field) => {
+  field.addEventListener("input", () => {
+    addressStatus.textContent = "";
+    updateAddressState();
+  });
+});
+
+addressForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const payload = getAddressPayload();
+  if (!payload) return;
+
+  addressSubmit.disabled = true;
+  addressStatus.textContent = "Sending your address…";
+  try {
+    await submitResponse(payload);
+    addressForm.reset();
+    addressStatus.textContent = "Thank you! We've received your address.";
+  } catch {
+    addressStatus.textContent = "We couldn’t send your address just now. Please try again.";
+  }
+  updateAddressState();
+});

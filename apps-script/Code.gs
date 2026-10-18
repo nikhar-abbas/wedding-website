@@ -1,6 +1,6 @@
 var RESPONSE_SHEET_NAME = "Responses";
 var RESPONSE_HEADER = ["timestamp", "name", "answer"];
-var MAX_BODY_LENGTH = 2000;
+var MAX_BODY_LENGTH = 3000;
 var MAX_RECENT_ROWS = 50;
 var DUPLICATE_WINDOW_MS = 60 * 1000;
 var RATE_WINDOW_MS = 60 * 1000;
@@ -27,6 +27,8 @@ function doPost(e) {
 
   var nameResult = validateName(payload.name);
   if (!nameResult.ok) return jsonResponse({ ok: false, error: nameResult.error });
+
+  if (payload.type === "address") return handleAddress(nameResult.value, payload.address);
 
   var answer = typeof payload.answer === "string"
     ? payload.answer.trim().toLowerCase()
@@ -73,6 +75,31 @@ function doPost(e) {
   }
 
   notifyOwner(nameResult.value, answer, timestamp);
+  return jsonResponse({ ok: true });
+}
+
+function handleAddress(name, rawAddress) {
+  if (typeof rawAddress !== "string") return jsonResponse({ ok: false, error: "invalid_address" });
+  var address = rawAddress
+    .replace(/[\u0000-\u0009\u000B-\u001F\u007F-\u009F]/g, "")
+    .replace(/[ \t]+/g, " ")
+    .trim();
+  var length = Array.from(address).length;
+  if (length < 1 || length > 300) return jsonResponse({ ok: false, error: "invalid_address" });
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return jsonResponse({ ok: false, error: "busy" });
+  try {
+    var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = spreadsheet.getSheetByName("Addresses") || spreadsheet.insertSheet("Addresses");
+    if (sheet.getLastRow() === 0) sheet.appendRow(["timestamp", "name", "address"]);
+    sheet.appendRow([new Date(), guardSpreadsheetFormula(name), guardSpreadsheetFormula(address)]);
+  } catch (error) {
+    console.error("Address storage failed", error);
+    return jsonResponse({ ok: false, error: "server_error" });
+  } finally {
+    lock.releaseLock();
+  }
   return jsonResponse({ ok: true });
 }
 
