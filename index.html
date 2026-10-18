@@ -14,106 +14,114 @@
   </head>
   <body>
     <main class="invitation-shell">
-      <section class="page-section intro-section reveal" id="intro" aria-labelledby="couple-names">
-        <div class="content-column intro-content">
-          <p class="eyebrow">We're building something beautiful</p>
-          <h1 id="couple-names">Maye <span aria-hidden="true">&amp;</span> Nikhar</h1>
-          <p class="event-details">
-            <span>Saturday, June 6, 2027</span>
-            <span class="detail-separator" aria-hidden="true">·</span>
-            <span>Somewhere Danish</span>
-          </p>
-        </div>
-        <span class="scroll-cue" aria-hidden="true"><span></span><span></span></span>
-      </section>
-
-      <section class="page-section image-section reveal" id="image" aria-label="Wedding illustration">
-        <img
-          class="invitation-image"
-          src="assets/photos/008730500005.jpg"
-          alt="Maye and Nikhar at the Louisiana Museum of Modern Art"
-          width="792"
-          height="612"
-          loading="eager"
-          decoding="async"
-        >
-      </section>
-
-      <section class="page-section text-section reveal" id="text" aria-labelledby="invitation-copy">
-        <div class="content-column">
-          <div class="ornament" aria-hidden="true"><span></span><span></span><span></span></div>
-          <div class="invitation-copy" id="invitation-copy">
-            <p>We are getting married and would love to celebrate with you!</p>
-            <p>We know that the trip to Denmark is not an easy one.</p>
-            <p>We would love to know if you would consider making the journey to join us.</p>
-            <p><em>A response here is not a commitment, it simply helps us plan a bit better.</em></p>
+      <div class="home-screen" id="home">
+        <header class="page-section intro-section" id="intro" aria-labelledby="couple-names">
+          <div class="intro-content">
+            <p class="eyebrow">We're building something beautiful</p>
+            <div class="title-row">
+              <p class="event-detail event-date">May 28, 2027</p>
+              <h1 id="couple-names">Maye <span aria-hidden="true">&amp;</span> Nikhar</h1>
+              <p class="event-detail event-location">Fayetteville, AR</p>
+            </div>
           </div>
-          <div class="ornament" aria-hidden="true"><span></span><span></span><span></span></div>
-        </div>
-      </section>
+          <hr class="title-rule" aria-hidden="true">
+        </header>
 
-      <section class="page-section response-section reveal" id="response" aria-labelledby="response-heading">
-        <div class="content-column response-content" id="invitation">
-          <h2 id="response-heading" class="sr-only">Let us know if you can join us</h2>
-          <form id="rsvp-form" novalidate>
-            <div class="name-field">
-              <label for="guest-name">Your name</label>
-              <input
-                id="guest-name"
-                name="name"
-                type="text"
-                autocomplete="name"
-                maxlength="160"
-                required
-                aria-describedby="interaction-hint"
-              >
+        <section class="page-section image-section" id="image" aria-label="Wedding illustration">
+          <img
+            class="invitation-image"
+            src="assets/photos/008730500005.jpg"
+            alt="Maye and Nikhar at the Louisiana Museum of Modern Art"
+            width="2075"
+            height="3130"
+            loading="eager"
+            decoding="async"
+          >
+        </section>
+
+        <a class="scroll-link" href="#details">
+          <span class="sr-only">Continue to details and RSVP</span>
+          <span class="scroll-chevron" aria-hidden="true"></span>
+        </a>
+      </div>
+
+      <div class="details-screen" id="details">
+        <section class="page-section text-section" id="text" aria-labelledby="invitation-copy">
+          <div class="content-column">
+            <div class="ornament" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="invitation-copy" id="invitation-copy">
+              <p>We are getting married and would love to celebrate with you!</p>
+              <p>We know that the trip to Denmark is not an easy one.</p>
+              <p>We would love to know if you would consider making the journey to join us.</p>
+              <p><em>A response here is not a commitment, it simply helps us plan a bit better.</em></p>
             </div>
+            <div class="ornament" aria-hidden="true"><span></span><span></span><span></span></div>
+          </div>
+        </section>
 
-            <div class="honeypot" aria-hidden="true">
-              <label for="website">Leave this field empty</label>
-              <input
-                id="website"
-                name="website"
-                type="text"
-                tabindex="-1"
-                autocomplete="off"
-              >
-            </div>
-
-            <fieldset class="attendance-field">
-              <legend>Is attending a wedding in Denmark a possibility for you?</legend>
-              <p class="interaction-hint" id="interaction-hint" aria-live="polite">
-                Enter your name to enable your answer.
-              </p>
-              <div class="answer-buttons" aria-label="Choose your answer">
-                <button type="button" class="answer-button" data-answer="no" disabled>No</button>
-                <button type="button" class="answer-button" data-answer="yes" disabled>Yes</button>
+        <section class="page-section response-section" id="response" aria-labelledby="response-heading">
+          <div class="content-column response-content" id="invitation">
+            <h2 id="response-heading" class="sr-only">Let us know if you can join us</h2>
+            <form id="rsvp-form" novalidate>
+              <div class="name-field">
+                <label for="guest-name">Your name</label>
+                <input
+                  id="guest-name"
+                  name="name"
+                  type="text"
+                  autocomplete="name"
+                  maxlength="160"
+                  required
+                  aria-describedby="interaction-hint"
+                >
               </div>
-            </fieldset>
 
-            <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-            <div class="error-panel" id="error-panel" hidden>
-              <p id="error-message">We couldn’t send your answer just now. Please try again.</p>
-              <button type="button" class="text-button" id="try-again">Try again</button>
+              <div class="honeypot" aria-hidden="true">
+                <label for="website">Leave this field empty</label>
+                <input
+                  id="website"
+                  name="website"
+                  type="text"
+                  tabindex="-1"
+                  autocomplete="off"
+                >
+              </div>
+
+              <fieldset class="attendance-field">
+                <legend>Is attending a wedding in Denmark a possibility for you?</legend>
+                <p class="interaction-hint" id="interaction-hint" aria-live="polite">
+                  Enter your name to enable your answer.
+                </p>
+                <div class="answer-buttons" aria-label="Choose your answer">
+                  <button type="button" class="answer-button" data-answer="no" disabled>No</button>
+                  <button type="button" class="answer-button" data-answer="yes" disabled>Yes</button>
+                </div>
+              </fieldset>
+
+              <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+              <div class="error-panel" id="error-panel" hidden>
+                <p id="error-message">We couldn’t send your answer just now. Please try again.</p>
+                <button type="button" class="text-button" id="try-again">Try again</button>
+              </div>
+            </form>
+
+            <div class="thank-you-state" id="thank-you" aria-labelledby="thank-you-heading" hidden>
+              <p class="eyebrow">Your reply is received</p>
+              <h2 id="thank-you-heading" tabindex="-1">Thank you</h2>
+              <p
+                class="thank-you-copy"
+                id="thank-you-copy"
+                aria-live="polite"
+                data-copy-yes="Wonderful, {name}! We can't wait to celebrate with you. Don't forget to check your passport!"
+                data-copy-no="We'll miss you, {name}. Thank you for letting us know."
+              ></p>
+              <button type="button" class="text-button change-answer-button" id="change-answer">
+                Change my answer
+              </button>
             </div>
-          </form>
-
-          <div class="thank-you-state" id="thank-you" aria-labelledby="thank-you-heading" hidden>
-            <p class="eyebrow">Your reply is received</p>
-            <h2 id="thank-you-heading" tabindex="-1">Thank you</h2>
-            <p
-              class="thank-you-copy"
-              id="thank-you-copy"
-              aria-live="polite"
-              data-copy-yes="Wonderful, {name}! We can't wait to celebrate with you. Don't forget to check your passport!"
-              data-copy-no="We'll miss you, {name}. Thank you for letting us know."
-            ></p>
-            <button type="button" class="text-button change-answer-button" id="change-answer">
-              Change my answer
-            </button>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
   </body>
 </html>
