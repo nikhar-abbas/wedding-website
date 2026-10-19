@@ -26,6 +26,8 @@
   --muted: #615669;
   --focus: #4f3560;
   --error: #7a2e36;
+  --border-w: 2rem;
+  --border-sprite-h: 6.625rem;
 }
 
 * {
@@ -60,7 +62,29 @@ button {
 }
 
 .invitation-shell {
+  position: relative;
   width: 100%;
+  /* Gutter for the decorative border on both edges; content never sits under it. */
+  padding-inline: var(--border-w);
+}
+
+/* Decorative border: a pre-rotated 2-tile sprite repeated down each edge. */
+.invitation-shell::before,
+.invitation-shell::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--border-w);
+  background: url("assets/border-sprite.png") 0 0 / var(--border-w) var(--border-sprite-h) repeat-y;
+  pointer-events: none;
+}
+
+.invitation-shell::after {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
 }
 
 .page-section {
@@ -84,7 +108,7 @@ button {
 }
 
 .details-dialog {
-  width: min(44rem, calc(100% - 1.5rem));
+  width: min(44rem, calc(100% - 2 * var(--border-w) - 1rem));
   max-height: calc(100dvh - 1.5rem);
   padding: 0;
   overflow-y: auto;
@@ -524,6 +548,11 @@ button:focus-visible {
 }
 
 @media (max-width: 599px) {
+  :root {
+    --border-w: 1.5rem;
+    --border-sprite-h: 5rem;
+  }
+
   h1 {
     font-size: clamp(1.7rem, 8.5vw, 2.4rem);
   }
@@ -534,6 +563,13 @@ button:focus-visible {
 
   .event-detail {
     font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 359px) {
+  :root {
+    --border-w: 1.25rem;
+    --border-sprite-h: 4.125rem;
   }
 }
 
