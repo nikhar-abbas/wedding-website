@@ -284,16 +284,22 @@ function findUnitedStatesCode(stateName) {
   return option ? option.value : "";
 }
 
+// Countries that write the house number before the street. All other countries are street first ("Nørregade 10").
+const NUMBER_FIRST_COUNTRIES = ["US", "CA", "GB", "IE", "AU", "NZ", "FR"];
+
 // Turns one Photon feature into the values a suggestion fills. Returns null when there is no street line.
 function toSuggestion(feature) {
   const properties = (feature && feature.properties) || {};
+  const countryCode = normalizeText(properties.countrycode).toUpperCase();
   const street = normalizeText(properties.street);
-  const line1 = street
-    ? normalizeText(`${properties.housenumber || ""} ${street}`)
-    : normalizeText(properties.name);
+  const number = normalizeText(properties.housenumber);
+  let line1 = normalizeText(properties.name);
+  if (street && !number) line1 = street;
+  else if (street && NUMBER_FIRST_COUNTRIES.includes(countryCode)) line1 = `${number} ${street}`;
+  else if (street) line1 = `${street} ${number}`;
   if (line1 === "") return null;
   return {
-    countryCode: normalizeText(properties.countrycode).toUpperCase(),
+    countryCode,
     line1,
     city: normalizeText(properties.city),
     state: normalizeText(properties.state),
