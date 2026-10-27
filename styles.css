@@ -267,18 +267,26 @@ h2 {
   display: flex;
   flex: 1;
   min-height: 0;
+  justify-content: center;
   background: var(--paper);
   padding: var(--rule-gap) clamp(1.15rem, 5vw, 3rem) 0.5rem;
+}
+
+.photo-frame {
+  position: relative;
+  flex: none;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 2075 / 3130;
 }
 
 .invitation-image {
   display: block;
   width: 100%;
   height: 100%;
-  min-height: 0;
-  object-fit: contain;
-  /* Pin the photo to the top so its visible edge sits right under the rule gap. */
-  object-position: center top;
+  object-fit: cover;
+  /* Keeps the photo's bottom edge flush with the frame when a narrow screen crops the top. */
+  object-position: center bottom;
 }
 
 .scroll-link {
@@ -286,12 +294,13 @@ h2 {
   flex: none;
   align-items: center;
   justify-content: center;
-  height: 2.75rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 1rem;
   color: var(--purple-dark);
-  font-size: 0.95rem;
+  font-size: 1.2rem;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 0.2em;
-  padding-bottom: 2vh;
 }
 
 .scroll-link:hover {
@@ -301,6 +310,35 @@ h2 {
 .scroll-link:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: -4px;
+}
+
+/* Endless right-to-left marquee laid over the bottom of the photo: the trimmed PNG tiles horizontally and the background shifts by exactly one tile. */
+.save-the-date-banner {
+  --sts-height: 5.5rem;
+  --sts-tile-width: calc(var(--sts-height) * 2030 / 277);
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--sts-height);
+  overflow: hidden;
+  background-color: rgba(251, 248, 242, 0.85);
+  background-image: url("assets/photos/SAVETHEDATE-banner.png");
+  background-repeat: repeat-x;
+  background-size: var(--sts-tile-width) var(--sts-height);
+  background-position: 0 center;
+  pointer-events: none;
+  animation: save-the-date-scroll 6s linear infinite;
+}
+
+@keyframes save-the-date-scroll {
+  from {
+    background-position: 0 center;
+  }
+
+  to {
+    background-position: calc(var(--sts-tile-width) * -1) center;
+  }
 }
 
 .text-section {
@@ -480,6 +518,10 @@ button:focus-visible {
   .event-detail {
     font-size: 0.78rem;
   }
+
+  .save-the-date-banner {
+    --sts-height: 3rem;
+  }
 }
 
 @media (max-width: 359px) {
@@ -504,4 +546,8 @@ button:focus-visible {
     animation-duration: 0.01ms !important;
   }
 
+  /* The banner would otherwise loop at 0.01ms per cycle; keep it static instead. */
+  .save-the-date-banner {
+    animation: none;
+  }
 }
