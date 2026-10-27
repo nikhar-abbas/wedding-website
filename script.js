@@ -1,4 +1,4 @@
-const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbySbdG-N9Ej3UKeiR4ANtjmE4n0L-E2-Chr4oeCJal0OvuRrVCcWe--vhlTi5s-n3Qj/exec";
+const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbzkjVEkyDZEVR3bqaO2Xi-x5pHmGt9WpybIbfcDFtaz1C-dW-w1PMAwBZfBr_zT2pD_/exec";
 
 const addressForm = document.querySelector("#address-form");
 const honeypotInput = document.querySelector("#website");
