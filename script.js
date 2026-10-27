@@ -152,6 +152,15 @@ function hasErrors(results) {
   return Object.values(results).some((result) => result.error !== "");
 }
 
+// Moves focus to the first invalid field in page order. Disabled controls (the hidden region field) are skipped.
+function focusFirstInvalid(results) {
+  const firstInvalid = Array.from(addressForm.elements).find((element) => {
+    const key = keyByFieldName[element.name];
+    return key && !element.disabled && results[key].error !== "";
+  });
+  if (firstInvalid) firstInvalid.focus();
+}
+
 function showFieldError(input, errorElement, message) {
   errorElement.textContent = message;
   input.setAttribute("aria-invalid", String(Boolean(message)));
@@ -227,7 +236,8 @@ function readAddressInput() {
   };
 }
 
-// Re-checks every field, shows errors only for fields the user has touched, and enables Send when all pass.
+// Re-checks every field and shows errors only for fields the user has touched. The hint shows while anything is invalid.
+// Send is disabled only while a send is in progress; an invalid form is reported on click instead.
 function updateAddressState() {
   showRegionControl();
   const results = validateAddressFields(readAddressInput());
@@ -240,9 +250,8 @@ function updateAddressState() {
   showFieldError(regionSelect, regionSelectError, isUnitedStates ? shownError("region") : "");
   showFieldError(regionText, regionTextError, isUnitedStates ? "" : shownError("region"));
 
-  const invalid = hasErrors(results);
-  addressSubmit.disabled = isSendingAddress || invalid;
-  addressHint.textContent = invalid ? "Complete all fields correctly to enable sending." : "";
+  addressSubmit.disabled = isSendingAddress;
+  addressHint.textContent = hasErrors(results) ? "Please complete all fields correctly before sending." : "";
   return results;
 }
 
@@ -438,8 +447,13 @@ inputs.addressLine1.addEventListener("blur", () => {
   }, 150);
 });
 
-addressForm.addEventListener("input", () => {
+addressForm.addEventListener("input", (event) => {
   addressStatus.textContent = "";
+  // A non-empty value that already fails its rule shows its error while typing. Empty fields wait for blur.
+  const key = keyByFieldName[event.target.name];
+  if (key && event.target.value.trim() !== "" && validateAddressFields(readAddressInput())[key].error) {
+    touchedFields.add(key);
+  }
   updateAddressState();
 });
 
@@ -451,7 +465,11 @@ addressForm.addEventListener("submit", async (event) => {
   closeSuggestions();
   FIELD_KEYS.forEach((key) => touchedFields.add(key));
   const results = updateAddressState();
-  if (isSendingAddress || hasErrors(results)) return;
+  if (isSendingAddress) return;
+  if (hasErrors(results)) {
+    focusFirstInvalid(results);
+    return;
+  }
 
   const payload = {
     type: "address",
