@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta
       name="description"
-      content="A wedding invitation for Maye and Nikhar. Let us know if you can celebrate with us."
+      content="A wedding invitation for Maye and Nikhar. Please share your name and mailing address."
     >
     <title>Maye &amp; Nikhar — Wedding Invitation</title>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -43,7 +43,7 @@
         <a class="scroll-link" href="#details" id="open-details" role="button" aria-haspopup="dialog">What is your address?</a>
       </div>
 
-      <dialog class="details-dialog" id="details" aria-label="Invitation details, RSVP and address">
+      <dialog class="details-dialog" id="details" aria-label="Invitation details and address">
         <button type="button" class="dialog-close" id="close-details" aria-label="Close">&times;</button>
         <section class="page-section text-section" id="text" aria-labelledby="invitation-copy">
           <div class="content-column">
@@ -59,91 +59,240 @@
           </div>
         </section>
 
-        <section class="page-section name-section" aria-label="Your name">
-          <div class="content-column">
-            <div class="name-field">
-              <label for="guest-name">Your name</label>
-              <input
-                id="guest-name"
-                name="name"
-                type="text"
-                autocomplete="name"
-                maxlength="160"
-                required
-                aria-describedby="name-error interaction-hint"
-              >
-              <p class="field-error" id="name-error" aria-live="polite"></p>
-            </div>
-
-            <div class="honeypot" aria-hidden="true">
-              <label for="website">Leave this field empty</label>
-              <input
-                id="website"
-                name="website"
-                type="text"
-                tabindex="-1"
-                autocomplete="off"
-              >
-            </div>
-          </div>
-        </section>
-
-        <section class="page-section response-section" id="response" aria-labelledby="response-heading">
-          <div class="content-column response-content" id="invitation">
-            <h2 id="response-heading" class="sr-only">Let us know if you can join us</h2>
-            <form id="rsvp-form" novalidate>
-              <fieldset class="attendance-field">
-                <legend>Is attending a wedding in Denmark a possibility for you?</legend>
-                <p class="interaction-hint" id="interaction-hint" aria-live="polite">
-                  Enter your name to enable your answer.
-                </p>
-                <div class="answer-buttons" aria-label="Choose your answer">
-                  <button type="button" class="answer-button" data-answer="no" disabled>No</button>
-                  <button type="button" class="answer-button" data-answer="yes" disabled>Yes</button>
-                </div>
-              </fieldset>
-
-              <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
-              <div class="error-panel" id="error-panel" hidden>
-                <p id="error-message">We couldn’t send your answer just now. Please try again.</p>
-                <button type="button" class="text-button" id="try-again">Try again</button>
-              </div>
-            </form>
-
-            <div class="thank-you-state" id="thank-you" aria-labelledby="thank-you-heading" hidden>
-              <p class="eyebrow">Your reply is received</p>
-              <h2 id="thank-you-heading" tabindex="-1">Thank you</h2>
-              <p
-                class="thank-you-copy"
-                id="thank-you-copy"
-                aria-live="polite"
-                data-copy-yes="Wonderful, {name}! We can't wait to celebrate with you. Don't forget to check your passport!"
-                data-copy-no="We'll miss you, {name}. Thank you for letting us know."
-              ></p>
-              <button type="button" class="text-button change-answer-button" id="change-answer">
-                Change my answer
-              </button>
-            </div>
-          </div>
-        </section>
-
         <section class="page-section address-section" aria-labelledby="address-heading">
           <div class="content-column">
-            <form id="address-form" novalidate>
-              <h2 id="address-heading">What is your address?</h2>
+            <h2 id="address-heading">What is your address?</h2>
+            <form id="address-form" class="address-form" autocomplete="on" novalidate>
               <div class="name-field">
-                <label for="address-input">Your address</label>
-                <textarea
-                  id="address-input"
-                  name="address"
-                  rows="3"
-                  autocomplete="street-address"
-                  maxlength="400"
+                <label for="guest-name">Your name</label>
+                <input
+                  id="guest-name"
+                  name="name"
+                  type="text"
+                  autocomplete="name"
+                  maxlength="160"
                   required
-                  aria-describedby="address-error address-hint"
-                ></textarea>
-                <p class="field-error" id="address-error" aria-live="polite"></p>
+                  aria-describedby="name-error"
+                >
+                <p class="field-error" id="name-error" aria-live="polite"></p>
               </div>
+
+              <div class="name-field">
+                <label for="address-line1">Address line 1</label>
+                <input
+                  id="address-line1"
+                  name="address-line1"
+                  type="text"
+                  autocomplete="off"
+                  maxlength="100"
+                  required
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded="false"
+                  aria-controls="address-suggestions"
+                  aria-describedby="address-line1-hint address-line1-error"
+                >
+                <ul class="address-suggestions" id="address-suggestions" role="listbox" aria-label="Address suggestions" hidden></ul>
+                <p class="field-hint" id="address-line1-hint">Start typing to see suggestions.</p>
+                <p class="field-error" id="address-line1-error" aria-live="polite"></p>
+              </div>
+
+              <div class="name-field">
+                <label for="address-line2">Address line 2 (optional)</label>
+                <input
+                  id="address-line2"
+                  name="address-line2"
+                  type="text"
+                  autocomplete="address-line2"
+                  maxlength="100"
+                  aria-describedby="address-line2-error"
+                >
+                <p class="field-error" id="address-line2-error" aria-live="polite"></p>
+              </div>
+
+              <div class="name-field">
+                <label for="country">Country</label>
+                <select
+                  id="country"
+                  name="country"
+                  autocomplete="country"
+                  required
+                  aria-describedby="country-error"
+                >
+                  <option value="AL">Albania</option>
+                  <option value="AD">Andorra</option>
+                  <option value="AM">Armenia</option>
+                  <option value="AT">Austria</option>
+                  <option value="AZ">Azerbaijan</option>
+                  <option value="BY">Belarus</option>
+                  <option value="BE">Belgium</option>
+                  <option value="BA">Bosnia and Herzegovina</option>
+                  <option value="BG">Bulgaria</option>
+                  <option value="HR">Croatia</option>
+                  <option value="CY">Cyprus</option>
+                  <option value="CZ">Czechia</option>
+                  <option value="DK">Denmark</option>
+                  <option value="EE">Estonia</option>
+                  <option value="FI">Finland</option>
+                  <option value="FR">France</option>
+                  <option value="GE">Georgia</option>
+                  <option value="DE">Germany</option>
+                  <option value="GR">Greece</option>
+                  <option value="HU">Hungary</option>
+                  <option value="IS">Iceland</option>
+                  <option value="IE">Ireland</option>
+                  <option value="IT">Italy</option>
+                  <option value="LV">Latvia</option>
+                  <option value="LI">Liechtenstein</option>
+                  <option value="LT">Lithuania</option>
+                  <option value="LU">Luxembourg</option>
+                  <option value="MT">Malta</option>
+                  <option value="MD">Moldova</option>
+                  <option value="MC">Monaco</option>
+                  <option value="ME">Montenegro</option>
+                  <option value="NL">Netherlands</option>
+                  <option value="MK">North Macedonia</option>
+                  <option value="NO">Norway</option>
+                  <option value="PL">Poland</option>
+                  <option value="PT">Portugal</option>
+                  <option value="RO">Romania</option>
+                  <option value="SM">San Marino</option>
+                  <option value="RS">Serbia</option>
+                  <option value="SK">Slovakia</option>
+                  <option value="SI">Slovenia</option>
+                  <option value="ES">Spain</option>
+                  <option value="SE">Sweden</option>
+                  <option value="CH">Switzerland</option>
+                  <option value="TR">Turkey</option>
+                  <option value="UA">Ukraine</option>
+                  <option value="GB">United Kingdom</option>
+                  <option value="US" selected>United States</option>
+                  <option value="VA">Vatican City</option>
+                </select>
+                <p class="field-error" id="country-error" aria-live="polite"></p>
+              </div>
+
+              <div class="address-row">
+                <div class="name-field">
+                  <label for="city">City</label>
+                  <input
+                    id="city"
+                    name="city"
+                    type="text"
+                    autocomplete="address-level2"
+                    maxlength="60"
+                    required
+                    aria-describedby="city-error"
+                  >
+                  <p class="field-error" id="city-error" aria-live="polite"></p>
+                </div>
+
+                <!-- Only one region control is active: the select for the US, the text input elsewhere. -->
+                <div class="name-field" id="region-select-field">
+                  <label for="region-select">State / Region</label>
+                  <select
+                    id="region-select"
+                    name="region"
+                    autocomplete="address-level1"
+                    required
+                    aria-describedby="region-select-error"
+                  >
+                    <option value="">Choose a state</option>
+                    <option value="AL">Alabama</option>
+                    <option value="AK">Alaska</option>
+                    <option value="AZ">Arizona</option>
+                    <option value="AR">Arkansas</option>
+                    <option value="CA">California</option>
+                    <option value="CO">Colorado</option>
+                    <option value="CT">Connecticut</option>
+                    <option value="DE">Delaware</option>
+                    <option value="DC">District of Columbia</option>
+                    <option value="FL">Florida</option>
+                    <option value="GA">Georgia</option>
+                    <option value="HI">Hawaii</option>
+                    <option value="ID">Idaho</option>
+                    <option value="IL">Illinois</option>
+                    <option value="IN">Indiana</option>
+                    <option value="IA">Iowa</option>
+                    <option value="KS">Kansas</option>
+                    <option value="KY">Kentucky</option>
+                    <option value="LA">Louisiana</option>
+                    <option value="ME">Maine</option>
+                    <option value="MD">Maryland</option>
+                    <option value="MA">Massachusetts</option>
+                    <option value="MI">Michigan</option>
+                    <option value="MN">Minnesota</option>
+                    <option value="MS">Mississippi</option>
+                    <option value="MO">Missouri</option>
+                    <option value="MT">Montana</option>
+                    <option value="NE">Nebraska</option>
+                    <option value="NV">Nevada</option>
+                    <option value="NH">New Hampshire</option>
+                    <option value="NJ">New Jersey</option>
+                    <option value="NM">New Mexico</option>
+                    <option value="NY">New York</option>
+                    <option value="NC">North Carolina</option>
+                    <option value="ND">North Dakota</option>
+                    <option value="OH">Ohio</option>
+                    <option value="OK">Oklahoma</option>
+                    <option value="OR">Oregon</option>
+                    <option value="PA">Pennsylvania</option>
+                    <option value="RI">Rhode Island</option>
+                    <option value="SC">South Carolina</option>
+                    <option value="SD">South Dakota</option>
+                    <option value="TN">Tennessee</option>
+                    <option value="TX">Texas</option>
+                    <option value="UT">Utah</option>
+                    <option value="VT">Vermont</option>
+                    <option value="VA">Virginia</option>
+                    <option value="WA">Washington</option>
+                    <option value="WV">West Virginia</option>
+                    <option value="WI">Wisconsin</option>
+                    <option value="WY">Wyoming</option>
+                  </select>
+                  <p class="field-error" id="region-select-error" aria-live="polite"></p>
+                </div>
+
+                <div class="name-field" id="region-text-field" hidden>
+                  <label for="region-text">State / Region (optional)</label>
+                  <input
+                    id="region-text"
+                    name="region"
+                    type="text"
+                    autocomplete="address-level1"
+                    maxlength="60"
+                    aria-describedby="region-text-error"
+                    disabled
+                  >
+                  <p class="field-error" id="region-text-error" aria-live="polite"></p>
+                </div>
+
+                <div class="name-field">
+                  <label for="postal-code">Postal code</label>
+                  <input
+                    id="postal-code"
+                    name="postal-code"
+                    type="text"
+                    autocomplete="postal-code"
+                    maxlength="12"
+                    required
+                    aria-describedby="postal-code-error"
+                  >
+                  <p class="field-error" id="postal-code-error" aria-live="polite"></p>
+                </div>
+              </div>
+
+              <div class="honeypot" aria-hidden="true">
+                <label for="website">Leave this field empty</label>
+                <input
+                  id="website"
+                  name="website"
+                  type="text"
+                  tabindex="-1"
+                  autocomplete="off"
+                >
+              </div>
+
               <p class="interaction-hint" id="address-hint" aria-live="polite"></p>
               <button type="submit" class="submit-button" id="address-submit" disabled>Send address</button>
               <p class="form-status" id="address-status" role="status" aria-live="polite"></p>

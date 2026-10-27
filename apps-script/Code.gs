@@ -1,5 +1,14 @@
-var RESPONSE_SHEET_NAME = "Responses";
-var RESPONSE_HEADER = ["timestamp", "name", "answer"];
+var ADDRESS_SHEET_NAME = "Addresses";
+var ADDRESS_HEADER = [
+  "Timestamp",
+  "Name",
+  "Address Line 1",
+  "Address Line 2",
+  "City",
+  "State / Region",
+  "Postal Code",
+  "Country"
+];
 var MAX_BODY_LENGTH = 3000;
 var MAX_RECENT_ROWS = 50;
 var DUPLICATE_WINDOW_MS = 60 * 1000;
@@ -25,33 +34,30 @@ function doPost(e) {
     return jsonResponse({ ok: true });
   }
 
-  var nameResult = validateName(payload.name);
-  if (!nameResult.ok) return jsonResponse({ ok: false, error: nameResult.error });
-
-  if (payload.type === "address") return handleAddress(nameResult.value, payload.address);
-
-  var answer = typeof payload.answer === "string"
-    ? payload.answer.trim().toLowerCase()
-    : "";
-  if (answer !== "yes" && answer !== "no") {
-    return jsonResponse({ ok: false, error: "invalid_answer" });
+  if (payload.type !== "address") {
+    return jsonResponse({ ok: false, error: "invalid_payload" });
   }
 
-  var storedName = guardSpreadsheetFormula(nameResult.value);
+  return handleAddress(payload);
+}
+
+function handleAddress(payload) {
+  var fields = validateAddressFields(payload);
+  if (hasErrors(fields)) return jsonResponse({ ok: false, error: "invalid_address" });
+
   var lock;
   var lockAcquired = false;
-  var timestamp;
+  var now = new Date();
 
   try {
     lock = LockService.getScriptLock();
     lockAcquired = lock.tryLock(5000);
     if (!lockAcquired) return jsonResponse({ ok: false, error: "busy" });
 
-    var sheet = getResponsesSheet();
+    var sheet = getAddressesSheet();
     var recentRows = getRecentRows(sheet);
-    var now = new Date();
 
-    if (isDuplicate(recentRows, storedName, answer, now)) {
+    if (isDuplicate(recentRows, fields, now)) {
       return jsonResponse({ ok: true });
     }
 
@@ -59,44 +65,40 @@ function doPost(e) {
       return jsonResponse({ ok: false, error: "rate_limited" });
     }
 
-    timestamp = now;
-    sheet.appendRow([timestamp, storedName, answer]);
+    sheet.appendRow([
+      now,
+      guardSpreadsheetFormula(fields.name.value),
+      guardSpreadsheetFormula(fields.addressLine1.value),
+      guardSpreadsheetFormula(fields.addressLine2.value),
+      guardSpreadsheetFormula(fields.city.value),
+      guardSpreadsheetFormula(fields.region.value),
+      guardSpreadsheetFormula(fields.postalCode.value),
+      guardSpreadsheetFormula(fields.country.value)
+    ]);
   } catch (error) {
-    console.error("RSVP storage failed", error);
+    console.error("Address storage failed", error);
     return jsonResponse({ ok: false, error: "server_error" });
   } finally {
     if (lockAcquired) {
       try {
         lock.releaseLock();
       } catch (error) {
-        console.error("RSVP lock release failed", error);
+        console.error("Address lock release failed", error);
       }
     }
   }
 
-  notifyOwner(nameResult.value, answer, timestamp);
+  notifyOwner(fields, now);
   return jsonResponse({ ok: true });
 }
 
-function handleAddress(name, rawAddress) {
-  var addressResult = validateAddress(rawAddress);
-  if (!addressResult.ok) return jsonResponse({ ok: false, error: "invalid_address" });
-  var address = addressResult.value;
-
-  var lock = LockService.getScriptLock();
-  if (!lock.tryLock(5000)) return jsonResponse({ ok: false, error: "busy" });
-  try {
-    var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = spreadsheet.getSheetByName("Addresses") || spreadsheet.insertSheet("Addresses");
-    if (sheet.getLastRow() === 0) sheet.appendRow(["timestamp", "name", "address"]);
-    sheet.appendRow([new Date(), guardSpreadsheetFormula(name), guardSpreadsheetFormula(address)]);
-  } catch (error) {
-    console.error("Address storage failed", error);
-    return jsonResponse({ ok: false, error: "server_error" });
-  } finally {
-    lock.releaseLock();
+function getAddressesSheet() {
+  var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = spreadsheet.getSheetByName(ADDRESS_SHEET_NAME) || spreadsheet.insertSheet(ADDRESS_SHEET_NAME);
+  if (sheet.getLastRow() === 0) {
+    sheet.getRange(1, 1, 1, ADDRESS_HEADER.length).setValues([ADDRESS_HEADER]);
   }
-  return jsonResponse({ ok: true });
+  return sheet;
 }
 
 function doGet() {
@@ -118,86 +120,115 @@ function isNonEmptyHoneypot(value) {
   return value !== undefined && value !== null && String(value).trim() !== "";
 }
 
-function validateName(value) {
-  if (typeof value !== "string") {
-    return { ok: false, error: "invalid_name" };
-  }
+// Keep these rules identical to the validators in script.js.
+var COUNTRY_CODES = [
+  "AL", "AD", "AM", "AT", "AZ", "BY", "BE", "BA", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR",
+  "GE", "DE", "GR", "HU", "IS", "IE", "IT", "LV", "LI", "LT", "LU", "MT", "MD", "MC", "ME", "NL",
+  "MK", "NO", "PL", "PT", "RO", "SM", "RS", "SK", "SI", "ES", "SE", "CH", "TR", "UA", "GB", "US", "VA"
+];
+var US_STATE_CODES = [
+  "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL", "GA", "HI", "ID", "IL", "IN", "IA",
+  "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM",
+  "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA",
+  "WV", "WI", "WY"
+];
+var US_POSTAL_PATTERN = /^\d{5}(-\d{4})?$/;
+var INTERNATIONAL_POSTAL_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 -]{1,10}[A-Za-z0-9]$/;
 
-  var cleaned = normalizeName(value);
-  var length = Array.from(cleaned).length;
-
-  if (length < 1 || length > 80) {
-    return { ok: false, error: "invalid_name" };
-  }
-  return { ok: true, value: cleaned };
-}
-
-// Same rules as validateAddress in script.js: 5-300 characters, at least one
-// digit and one letter, and at least two words. Keep the two in sync.
-function validateAddress(value) {
-  if (typeof value !== "string") {
-    return { ok: false, error: "invalid_address" };
-  }
-
-  var address = normalizeAddress(value);
-  var length = Array.from(address).length;
-  var isValid = length >= 5 &&
-    length <= 300 &&
-    /\d/.test(address) &&
-    /\p{L}/u.test(address) &&
-    address.split(/\s+/).length >= 2;
-
-  return isValid
-    ? { ok: true, value: address }
-    : { ok: false, error: "invalid_address" };
-}
-
-function normalizeName(value) {
+// Strips control characters, collapses whitespace and trims. Returns "" for non-strings.
+function normalizeText(value) {
+  if (typeof value !== "string") return "";
   return value
-    .replace(/[\u0000-\u001F\u007F-\u009F]/g, "")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g, "")
     .replace(/\s+/g, " ")
     .trim();
 }
 
-function normalizeAddress(value) {
-  return value
-    .replace(/\r\n?/g, "\n")
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g, "")
-    .split("\n")
-    .map(function (line) { return line.replace(/\s+/g, " ").trim(); })
-    .filter(function (line) { return line.length > 0; })
-    .join("\n");
+// Each validator returns { value, error }, where error is "" when the field is valid.
+function validateName(input) {
+  var value = normalizeText(input);
+  var error = "";
+  if (value === "") error = "Please enter your name.";
+  else if (Array.from(value).length > 80) error = "Please keep your name to 80 characters or fewer.";
+  return { value: value, error: error };
+}
+
+function validateAddressLine1(input) {
+  var value = normalizeText(input);
+  var error = "";
+  if (value === "") error = "Please enter your street address.";
+  else if (Array.from(value).length > 100) error = "Please keep this line to 100 characters or fewer.";
+  else if (!/\p{L}/u.test(value) || !/\d/.test(value)) error = "Include a house or street number and a street name.";
+  return { value: value, error: error };
+}
+
+function validateAddressLine2(input) {
+  var value = normalizeText(input);
+  var error = Array.from(value).length > 100 ? "Please keep this line to 100 characters or fewer." : "";
+  return { value: value, error: error };
+}
+
+function validateCity(input) {
+  var value = normalizeText(input);
+  var error = "";
+  if (value === "") error = "Please enter your city.";
+  else if (Array.from(value).length > 60) error = "Please keep your city to 60 characters or fewer.";
+  else if (!/\p{L}/u.test(value)) error = "Please enter a city name.";
+  return { value: value, error: error };
+}
+
+function validateCountry(input) {
+  var value = normalizeText(input).toUpperCase();
+  var error = COUNTRY_CODES.indexOf(value) !== -1 ? "" : "Please choose a country from the list.";
+  return { value: value, error: error };
+}
+
+function validateRegion(input, country) {
+  var value = normalizeText(input);
+  if (country === "US") {
+    var code = value.toUpperCase();
+    return {
+      value: code,
+      error: US_STATE_CODES.indexOf(code) !== -1 ? "" : "Please choose a state or district."
+    };
+  }
+  var error = Array.from(value).length > 60 ? "Please keep this to 60 characters or fewer." : "";
+  return { value: value, error: error };
+}
+
+function validatePostalCode(input, country) {
+  var value = normalizeText(input).toUpperCase();
+  var error = "";
+  if (value === "") {
+    error = "Please enter your postal code.";
+  } else if (country === "US" ? !US_POSTAL_PATTERN.test(value) : !INTERNATIONAL_POSTAL_PATTERN.test(value)) {
+    error = country === "US"
+      ? "Enter a 5-digit ZIP code, or ZIP+4 such as 12345-6789."
+      : "Enter a valid postal code.";
+  }
+  return { value: value, error: error };
+}
+
+// Validates every address field. The country is checked first because region and postal rules depend on it.
+function validateAddressFields(input) {
+  var country = validateCountry(input.country);
+  return {
+    name: validateName(input.name),
+    addressLine1: validateAddressLine1(input.addressLine1),
+    addressLine2: validateAddressLine2(input.addressLine2),
+    city: validateCity(input.city),
+    country: country,
+    region: validateRegion(input.region, country.value),
+    postalCode: validatePostalCode(input.postalCode, country.value)
+  };
+}
+
+function hasErrors(results) {
+  return Object.keys(results).some(function (key) { return results[key].error !== ""; });
 }
 
 function guardSpreadsheetFormula(name) {
   return /^[=+\-@\t\r]/.test(name) ? "'" + name : name;
-}
-
-function getResponsesSheet() {
-  var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
-  var sheet = spreadsheet.getSheetByName(RESPONSE_SHEET_NAME);
-
-  if (!sheet) {
-    sheet = spreadsheet.insertSheet(RESPONSE_SHEET_NAME);
-    sheet.getRange(1, 1, 1, RESPONSE_HEADER.length).setValues([RESPONSE_HEADER]);
-    return sheet;
-  }
-
-  if (sheet.getLastRow() === 0) {
-    sheet.getRange(1, 1, 1, RESPONSE_HEADER.length).setValues([RESPONSE_HEADER]);
-  } else if (!hasResponseHeader(sheet)) {
-    sheet.insertRowBefore(1);
-    sheet.getRange(1, 1, 1, RESPONSE_HEADER.length).setValues([RESPONSE_HEADER]);
-  }
-  return sheet;
-}
-
-function hasResponseHeader(sheet) {
-  var values = sheet.getRange(1, 1, 1, RESPONSE_HEADER.length).getValues()[0];
-  for (var i = 0; i < RESPONSE_HEADER.length; i += 1) {
-    if (String(values[i]).toLowerCase() !== RESPONSE_HEADER[i]) return false;
-  }
-  return true;
 }
 
 function getRecentRows(sheet) {
@@ -206,7 +237,7 @@ function getRecentRows(sheet) {
 
   var firstRow = Math.max(2, lastRow - MAX_RECENT_ROWS + 1);
   var rowCount = lastRow - firstRow + 1;
-  return sheet.getRange(firstRow, 1, rowCount, RESPONSE_HEADER.length).getValues();
+  return sheet.getRange(firstRow, 1, rowCount, ADDRESS_HEADER.length).getValues();
 }
 
 function timestampMillis(value) {
@@ -215,14 +246,17 @@ function timestampMillis(value) {
   return isFinite(millis) ? millis : null;
 }
 
-function isDuplicate(rows, name, answer, now) {
+// Row columns follow ADDRESS_HEADER: 0 timestamp, 1 name, 2 address line 1, 6 postal code.
+// Values are compared as strings because Sheets may store numeric-looking postal codes as numbers.
+function isDuplicate(rows, fields, now) {
   var nowMillis = now.getTime();
   for (var i = 0; i < rows.length; i += 1) {
     var rowMillis = timestampMillis(rows[i][0]);
     if (rowMillis === null) continue;
     if (
-      rows[i][1] === name &&
-      rows[i][2] === answer &&
+      String(rows[i][1]) === fields.name.value &&
+      String(rows[i][2]) === fields.addressLine1.value &&
+      String(rows[i][6]) === fields.postalCode.value &&
       nowMillis - rowMillis >= 0 &&
       nowMillis - rowMillis <= DUPLICATE_WINDOW_MS
     ) {
@@ -248,24 +282,27 @@ function countRecentRows(rows, now) {
   return count;
 }
 
-function notifyOwner(name, answer, timestamp) {
+function notifyOwner(fields, timestamp) {
   try {
     var recipient = String(
       PropertiesService.getScriptProperties().getProperty("NOTIFY_EMAIL") || ""
     ).trim();
     if (!recipient) return;
 
-    var safeName = String(name).replace(/[\r\n]/g, " ");
-    var upperAnswer = answer.toUpperCase();
-    var subject = "Wedding RSVP: " + safeName + " said " + upperAnswer;
+    var subject = "Wedding address: " + fields.name.value;
     var message = [
-      "Name: " + safeName,
-      "Answer: " + upperAnswer,
+      "Name: " + fields.name.value,
+      "Address line 1: " + fields.addressLine1.value,
+      "Address line 2: " + fields.addressLine2.value,
+      "City: " + fields.city.value,
+      "State / Region: " + fields.region.value,
+      "Postal code: " + fields.postalCode.value,
+      "Country: " + fields.country.value,
       "Timestamp: " + timestamp.toISOString()
     ].join("\n");
     MailApp.sendEmail(recipient, subject, message);
   } catch (error) {
-    console.error("RSVP notification failed", error);
+    console.error("Address notification failed", error);
   }
 }
 

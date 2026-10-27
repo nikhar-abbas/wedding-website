@@ -1,196 +1,161 @@
 const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbySbdG-N9Ej3UKeiR4ANtjmE4n0L-E2-Chr4oeCJal0OvuRrVCcWe--vhlTi5s-n3Qj/exec";
 
-const form = document.querySelector("#rsvp-form");
-const invitation = document.querySelector("#invitation");
-const nameInput = document.querySelector("#guest-name");
-const nameError = document.querySelector("#name-error");
-const honeypotInput = document.querySelector("#website");
-const interactionHint = document.querySelector("#interaction-hint");
-const answerButtons = [...document.querySelectorAll(".answer-button")];
-const formStatus = document.querySelector("#form-status");
-const errorPanel = document.querySelector("#error-panel");
-const tryAgainButton = document.querySelector("#try-again");
-const thankYou = document.querySelector("#thank-you");
-const thankYouHeading = document.querySelector("#thank-you-heading");
-const thankYouCopy = document.querySelector("#thank-you-copy");
-const changeAnswerButton = document.querySelector("#change-answer");
-
 const addressForm = document.querySelector("#address-form");
-const addressInput = document.querySelector("#address-input");
-const addressError = document.querySelector("#address-error");
+const honeypotInput = document.querySelector("#website");
 const addressHint = document.querySelector("#address-hint");
 const addressSubmit = document.querySelector("#address-submit");
 const addressStatus = document.querySelector("#address-status");
+const countrySelect = document.querySelector("#country");
+const regionSelect = document.querySelector("#region-select");
+const regionText = document.querySelector("#region-text");
+const regionSelectField = document.querySelector("#region-select-field");
+const regionTextField = document.querySelector("#region-text-field");
+const regionSelectError = document.querySelector("#region-select-error");
+const regionTextError = document.querySelector("#region-text-error");
+
+// Controls for each validated field, and the error element that shows its message.
+const inputs = {
+  name: document.querySelector("#guest-name"),
+  addressLine1: document.querySelector("#address-line1"),
+  addressLine2: document.querySelector("#address-line2"),
+  city: document.querySelector("#city"),
+  country: countrySelect,
+  postalCode: document.querySelector("#postal-code"),
+};
+const errorElements = {
+  name: document.querySelector("#name-error"),
+  addressLine1: document.querySelector("#address-line1-error"),
+  addressLine2: document.querySelector("#address-line2-error"),
+  city: document.querySelector("#city-error"),
+  country: document.querySelector("#country-error"),
+  postalCode: document.querySelector("#postal-code-error"),
+};
+
+// Maps each form control's name attribute to its field key.
+const keyByFieldName = {
+  name: "name",
+  "address-line1": "addressLine1",
+  "address-line2": "addressLine2",
+  city: "city",
+  region: "region",
+  "postal-code": "postalCode",
+  country: "country",
+};
 
 const mockFailure = new URLSearchParams(window.location.search).get("mock") === "fail";
 
-const NAME_MAX_LENGTH = 80;
-const ADDRESS_MIN_LENGTH = 5;
-const ADDRESS_MAX_LENGTH = 300;
-
-let isSubmitting = false;
+const FIELD_KEYS = ["name", "addressLine1", "addressLine2", "city", "region", "postalCode", "country"];
+const touchedFields = new Set();
 let isSendingAddress = false;
-let lastAnswer = "";
-let nameTouched = false;
-let addressTouched = false;
 
-// Keep these rules in sync with validateName / validateAddress in apps-script/Code.gs.
-function normalizeName(value) {
+// Keep these rules identical to the validators in apps-script/Code.gs.
+const COUNTRY_CODES = [
+  "AL", "AD", "AM", "AT", "AZ", "BY", "BE", "BA", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR",
+  "GE", "DE", "GR", "HU", "IS", "IE", "IT", "LV", "LI", "LT", "LU", "MT", "MD", "MC", "ME", "NL",
+  "MK", "NO", "PL", "PT", "RO", "SM", "RS", "SK", "SI", "ES", "SE", "CH", "TR", "UA", "GB", "US", "VA",
+];
+const US_STATE_CODES = [
+  "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "DC", "FL", "GA", "HI", "ID", "IL", "IN", "IA",
+  "KS", "KY", "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM",
+  "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA",
+  "WV", "WI", "WY",
+];
+const US_POSTAL_PATTERN = /^\d{5}(-\d{4})?$/;
+const INTERNATIONAL_POSTAL_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 -]{1,10}[A-Za-z0-9]$/;
+
+// Strips control characters, collapses whitespace and trims. Returns "" for non-strings.
+function normalizeText(value) {
+  if (typeof value !== "string") return "";
   return value
-    .replace(/[\u0000-\u001F\u007F-\u009F]/g, "")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g, "")
     .replace(/\s+/g, " ")
     .trim();
 }
 
-function normalizeAddress(value) {
-  return value
-    .replace(/\r\n?/g, "\n")
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g, "")
-    .split("\n")
-    .map((line) => line.replace(/\s+/g, " ").trim())
-    .filter((line) => line.length > 0)
-    .join("\n");
-}
-
-// Returns the normalized name and an error message ("" when valid).
-function validateName(value) {
-  const name = normalizeName(value);
-  const length = Array.from(name).length;
-  if (length === 0) return { value: name, error: "Please enter your name." };
-  if (length > NAME_MAX_LENGTH) {
-    return { value: name, error: `Please keep your name to ${NAME_MAX_LENGTH} characters or fewer.` };
-  }
-  return { value: name, error: "" };
-}
-
-// Returns the normalized address and an error message ("" when valid).
-function validateAddress(value) {
-  const address = normalizeAddress(value);
-  const length = Array.from(address).length;
+// Each validator returns { value, error }, where error is "" when the field is valid.
+function validateName(input) {
+  const value = normalizeText(input);
   let error = "";
-  if (length === 0) {
-    error = "Please enter your address.";
-  } else if (length < ADDRESS_MIN_LENGTH) {
-    error = "Please enter your full address, including the street and city.";
-  } else if (length > ADDRESS_MAX_LENGTH) {
-    error = `Please keep your address to ${ADDRESS_MAX_LENGTH} characters or fewer.`;
-  } else if (!/\d/.test(address)) {
-    error = "Please include the house or street number.";
-  } else if (!/\p{L}/u.test(address)) {
-    error = "Please include the street and city names.";
-  } else if (address.split(/\s+/).length < 2) {
-    error = "Please include at least two words, such as your street and city.";
+  if (value === "") error = "Please enter your name.";
+  else if (Array.from(value).length > 80) error = "Please keep your name to 80 characters or fewer.";
+  return { value, error };
+}
+
+function validateAddressLine1(input) {
+  const value = normalizeText(input);
+  let error = "";
+  if (value === "") error = "Please enter your street address.";
+  else if (Array.from(value).length > 100) error = "Please keep this line to 100 characters or fewer.";
+  else if (!/\p{L}/u.test(value) || !/\d/.test(value)) error = "Include a house or street number and a street name.";
+  return { value, error };
+}
+
+function validateAddressLine2(input) {
+  const value = normalizeText(input);
+  const error = Array.from(value).length > 100 ? "Please keep this line to 100 characters or fewer." : "";
+  return { value, error };
+}
+
+function validateCity(input) {
+  const value = normalizeText(input);
+  let error = "";
+  if (value === "") error = "Please enter your city.";
+  else if (Array.from(value).length > 60) error = "Please keep your city to 60 characters or fewer.";
+  else if (!/\p{L}/u.test(value)) error = "Please enter a city name.";
+  return { value, error };
+}
+
+function validateCountry(input) {
+  const value = normalizeText(input).toUpperCase();
+  const error = COUNTRY_CODES.includes(value) ? "" : "Please choose a country from the list.";
+  return { value, error };
+}
+
+function validateRegion(input, country) {
+  const value = normalizeText(input);
+  if (country === "US") {
+    const code = value.toUpperCase();
+    return { value: code, error: US_STATE_CODES.includes(code) ? "" : "Please choose a state or district." };
   }
-  return { value: address, error };
+  const error = Array.from(value).length > 60 ? "Please keep this to 60 characters or fewer." : "";
+  return { value, error };
+}
+
+function validatePostalCode(input, country) {
+  const value = normalizeText(input).toUpperCase();
+  let error = "";
+  if (value === "") {
+    error = "Please enter your postal code.";
+  } else if (country === "US" ? !US_POSTAL_PATTERN.test(value) : !INTERNATIONAL_POSTAL_PATTERN.test(value)) {
+    error = country === "US"
+      ? "Enter a 5-digit ZIP code, or ZIP+4 such as 12345-6789."
+      : "Enter a valid postal code.";
+  }
+  return { value, error };
+}
+
+// Validates every address field. The country is checked first because region and postal rules depend on it.
+function validateAddressFields(input) {
+  const country = validateCountry(input.country);
+  return {
+    name: validateName(input.name),
+    addressLine1: validateAddressLine1(input.addressLine1),
+    addressLine2: validateAddressLine2(input.addressLine2),
+    city: validateCity(input.city),
+    country,
+    region: validateRegion(input.region, country.value),
+    postalCode: validatePostalCode(input.postalCode, country.value),
+  };
+}
+
+function hasErrors(results) {
+  return Object.values(results).some((result) => result.error !== "");
 }
 
 function showFieldError(input, errorElement, message) {
   errorElement.textContent = message;
   input.setAttribute("aria-invalid", String(Boolean(message)));
 }
-
-function updateNameState() {
-  const { error } = validateName(nameInput.value);
-  const validName = !error;
-
-  answerButtons.forEach((button) => {
-    button.disabled = !validName || isSubmitting;
-  });
-  showFieldError(nameInput, nameError, nameTouched ? error : "");
-  interactionHint.textContent = isSubmitting
-    ? "Sending your answer…"
-    : validName
-      ? "Choose Yes or No to send your reply."
-      : "Enter your name to enable your answer.";
-}
-
-function beginSubmission(answer) {
-  const { value: name, error } = validateName(nameInput.value);
-  if (error || isSubmitting) return;
-
-  lastAnswer = answer;
-  submitAnswer({ name, answer, website: honeypotInput.value });
-}
-
-async function submitAnswer(payload) {
-  isSubmitting = true;
-  errorPanel.hidden = true;
-  formStatus.textContent = "Sending your answer…";
-  nameInput.disabled = true;
-  invitation.setAttribute("aria-busy", "true");
-  updateNameState();
-
-  try {
-    await submitResponse(payload);
-    showThankYou(payload.name, payload.answer);
-  } catch {
-    isSubmitting = false;
-    nameInput.disabled = false;
-    invitation.setAttribute("aria-busy", "false");
-    formStatus.textContent = "We couldn’t send your answer just now.";
-    errorPanel.hidden = false;
-    updateNameState();
-    tryAgainButton.focus();
-  }
-}
-
-function showThankYou(name, answer) {
-  const copy = answer === "yes"
-    ? thankYouCopy.dataset.copyYes
-    : thankYouCopy.dataset.copyNo;
-
-  thankYouCopy.textContent = copy.replace("{name}", name);
-  form.hidden = true;
-  thankYou.hidden = false;
-  invitation.setAttribute("aria-busy", "false");
-  thankYouHeading.focus();
-}
-
-function returnToForm() {
-  isSubmitting = false;
-  invitation.setAttribute("aria-busy", "false");
-  errorPanel.hidden = true;
-  formStatus.textContent = "";
-  nameInput.disabled = false;
-  form.hidden = false;
-  thankYou.hidden = true;
-  updateNameState();
-  nameInput.focus();
-}
-
-nameInput.addEventListener("input", () => {
-  if (isSubmitting) return;
-  errorPanel.hidden = true;
-  formStatus.textContent = "";
-  updateNameState();
-  updateAddressState();
-});
-
-nameInput.addEventListener("blur", () => {
-  nameTouched = true;
-  updateNameState();
-});
-
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
-});
-
-answerButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    beginSubmission(button.dataset.answer);
-  });
-});
-
-tryAgainButton.addEventListener("click", () => {
-  errorPanel.hidden = true;
-  formStatus.textContent = "";
-  updateNameState();
-  (lastAnswer === "yes" ? answerButtons[1] : answerButtons[0]).focus();
-});
-
-changeAnswerButton.addEventListener("click", returnToForm);
-
-updateNameState();
 
 function submitResponse(payload) {
   if (!ENDPOINT_URL) return submitMockResponse();
@@ -241,50 +206,265 @@ detailsDialog.addEventListener("click", (event) => {
   if (event.target === detailsDialog) detailsDialog.close();
 });
 
-// The address form reuses the shared name field (#guest-name).
-function getAddressPayload() {
-  const name = validateName(nameInput.value);
-  const address = validateAddress(addressInput.value);
-  if (name.error || address.error) return null;
-  return { type: "address", name: name.value, address: address.value, website: honeypotInput.value };
+function showRegionControl() {
+  const isUnitedStates = countrySelect.value === "US";
+  regionSelectField.hidden = !isUnitedStates;
+  regionSelect.disabled = !isUnitedStates;
+  regionTextField.hidden = isUnitedStates;
+  regionText.disabled = isUnitedStates;
 }
 
+function readAddressInput() {
+  const isUnitedStates = countrySelect.value === "US";
+  return {
+    name: inputs.name.value,
+    addressLine1: inputs.addressLine1.value,
+    addressLine2: inputs.addressLine2.value,
+    city: inputs.city.value,
+    region: isUnitedStates ? regionSelect.value : regionText.value,
+    postalCode: inputs.postalCode.value,
+    country: countrySelect.value,
+  };
+}
+
+// Re-checks every field, shows errors only for fields the user has touched, and enables Send when all pass.
 function updateAddressState() {
-  const name = validateName(nameInput.value);
-  const address = validateAddress(addressInput.value);
-  const invalid = Boolean(name.error || address.error);
+  showRegionControl();
+  const results = validateAddressFields(readAddressInput());
+  const isUnitedStates = countrySelect.value === "US";
+  const shownError = (key) => (touchedFields.has(key) ? results[key].error : "");
 
+  Object.keys(inputs).forEach((key) => {
+    showFieldError(inputs[key], errorElements[key], shownError(key));
+  });
+  showFieldError(regionSelect, regionSelectError, isUnitedStates ? shownError("region") : "");
+  showFieldError(regionText, regionTextError, isUnitedStates ? "" : shownError("region"));
+
+  const invalid = hasErrors(results);
   addressSubmit.disabled = isSendingAddress || invalid;
-  showFieldError(addressInput, addressError, addressTouched ? address.error : "");
-  addressHint.textContent = name.error
-    ? "Enter your name above to enable sending your address."
-    : address.error
-      ? "Complete your address to enable sending."
-      : "";
+  addressHint.textContent = invalid ? "Complete all fields correctly to enable sending." : "";
+  return results;
 }
 
-addressInput.addEventListener("input", () => {
+// Blur and change mark a field as touched. Change also catches autofill and select choices.
+function markTouched(event) {
+  const key = keyByFieldName[event.target.name];
+  if (key) touchedFields.add(key);
+  updateAddressState();
+}
+
+function clearAddressFields() {
+  closeSuggestions();
+  ["addressLine1", "addressLine2", "city", "postalCode"].forEach((key) => {
+    inputs[key].value = "";
+    touchedFields.delete(key);
+  });
+  regionSelect.value = "";
+  regionText.value = "";
+  touchedFields.delete("region");
+}
+
+// Address suggestions come from Photon (photon.komoot.io). Only the browser calls it; the server never does.
+const PHOTON_URL = "https://photon.komoot.io/api/";
+const SUGGESTION_MIN_LENGTH = 3;
+const SUGGESTION_DEBOUNCE_MS = 300;
+const SUGGESTION_TIMEOUT_MS = 5000;
+const SUGGESTION_LIMIT = 5;
+const suggestionList = document.querySelector("#address-suggestions");
+let suggestionTimer = 0;
+let suggestionController = null;
+let visibleSuggestions = [];
+let activeSuggestionIndex = -1;
+
+// Finds the US region code for a state name from Photon (e.g. "New York" -> "NY"). Returns "" if unknown.
+function findUnitedStatesCode(stateName) {
+  const wanted = normalizeText(stateName).toLowerCase();
+  if (wanted === "") return "";
+  const option = Array.from(regionSelect.options).find((item) => item.textContent.trim().toLowerCase() === wanted);
+  return option ? option.value : "";
+}
+
+// Turns one Photon feature into the values a suggestion fills. Returns null when there is no street line.
+function toSuggestion(feature) {
+  const properties = (feature && feature.properties) || {};
+  const street = normalizeText(properties.street);
+  const line1 = street
+    ? normalizeText(`${properties.housenumber || ""} ${street}`)
+    : normalizeText(properties.name);
+  if (line1 === "") return null;
+  return {
+    countryCode: normalizeText(properties.countrycode).toUpperCase(),
+    line1,
+    city: normalizeText(properties.city),
+    state: normalizeText(properties.state),
+    postalCode: normalizeText(properties.postcode),
+  };
+}
+
+function suggestionLabel(suggestion) {
+  return [suggestion.line1, suggestion.city, suggestion.state, suggestion.postalCode].filter(Boolean).join(", ");
+}
+
+function renderSuggestions(suggestions) {
+  visibleSuggestions = suggestions;
+  activeSuggestionIndex = -1;
+  const options = suggestions.map((suggestion, index) => {
+    const option = document.createElement("li");
+    option.id = `address-suggestion-${index}`;
+    option.setAttribute("role", "option");
+    option.setAttribute("aria-selected", "false");
+    option.textContent = suggestionLabel(suggestion);
+    // Keeps focus in the address field while the guest clicks an option.
+    option.addEventListener("mousedown", (event) => event.preventDefault());
+    option.addEventListener("click", () => chooseSuggestion(index));
+    return option;
+  });
+  suggestionList.replaceChildren(...options);
+  suggestionList.hidden = options.length === 0;
+  inputs.addressLine1.setAttribute("aria-expanded", String(options.length > 0));
+  inputs.addressLine1.removeAttribute("aria-activedescendant");
+}
+
+function setActiveSuggestion(index) {
+  activeSuggestionIndex = index;
+  Array.from(suggestionList.children).forEach((option, optionIndex) => {
+    option.setAttribute("aria-selected", String(optionIndex === index));
+  });
+  if (index === -1) {
+    inputs.addressLine1.removeAttribute("aria-activedescendant");
+  } else {
+    inputs.addressLine1.setAttribute("aria-activedescendant", `address-suggestion-${index}`);
+  }
+}
+
+function closeSuggestions() {
+  window.clearTimeout(suggestionTimer);
+  if (suggestionController) suggestionController.abort();
+  suggestionController = null;
+  visibleSuggestions = [];
+  activeSuggestionIndex = -1;
+  suggestionList.replaceChildren();
+  suggestionList.hidden = true;
+  inputs.addressLine1.setAttribute("aria-expanded", "false");
+  inputs.addressLine1.removeAttribute("aria-activedescendant");
+}
+
+// Only suggestions for the selected country are shown. Any failure or a 5-second timeout shows nothing.
+async function fetchSuggestions(query) {
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), SUGGESTION_TIMEOUT_MS);
+  suggestionController = controller;
+  const params = new URLSearchParams({ q: query, limit: String(SUGGESTION_LIMIT), lang: "en" });
+
+  try {
+    const response = await fetch(`${PHOTON_URL}?${params}`, { signal: controller.signal });
+    if (!response.ok) throw new Error("Address lookup failed");
+    const data = await response.json();
+    if (controller.signal.aborted) return;
+
+    const country = countrySelect.value.toUpperCase();
+    const features = Array.isArray(data.features) ? data.features : [];
+    renderSuggestions(features
+      .map(toSuggestion)
+      .filter((suggestion) => suggestion && suggestion.countryCode === country));
+  } catch {
+    // Manual entry keeps working, so a failed lookup is silent.
+    if (suggestionController === controller) closeSuggestions();
+  } finally {
+    window.clearTimeout(timeoutId);
+    if (suggestionController === controller) suggestionController = null;
+  }
+}
+
+function chooseSuggestion(index) {
+  const suggestion = visibleSuggestions[index];
+  if (!suggestion) return;
+
+  // Line 2 is left alone. Empty suggestion fields keep what the guest already typed.
+  inputs.addressLine1.value = suggestion.line1;
+  if (suggestion.city) inputs.city.value = suggestion.city;
+  if (suggestion.postalCode) inputs.postalCode.value = suggestion.postalCode;
+  if (countrySelect.value === "US") {
+    regionSelect.value = findUnitedStatesCode(suggestion.state);
+  } else if (suggestion.state) {
+    regionText.value = suggestion.state;
+  }
+
+  ["addressLine1", "city", "postalCode", "region"].forEach((key) => touchedFields.add(key));
+  closeSuggestions();
+  updateAddressState();
+}
+
+inputs.addressLine1.addEventListener("input", () => {
+  closeSuggestions();
+  const query = normalizeText(inputs.addressLine1.value);
+  if (Array.from(query).length < SUGGESTION_MIN_LENGTH) return;
+  suggestionTimer = window.setTimeout(() => fetchSuggestions(query), SUGGESTION_DEBOUNCE_MS);
+});
+
+inputs.addressLine1.addEventListener("keydown", (event) => {
+  if (suggestionList.hidden) return;
+  const count = visibleSuggestions.length;
+
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    const step = event.key === "ArrowDown" ? 1 : -1;
+    const next = activeSuggestionIndex === -1
+      ? (step === 1 ? 0 : count - 1)
+      : (activeSuggestionIndex + step + count) % count;
+    setActiveSuggestion(next);
+  } else if (event.key === "Enter" && activeSuggestionIndex !== -1) {
+    event.preventDefault();
+    chooseSuggestion(activeSuggestionIndex);
+  } else if (event.key === "Escape") {
+    // Closes only the list. A second Escape closes the dialog.
+    event.preventDefault();
+    closeSuggestions();
+  } else if (event.key === "Tab") {
+    closeSuggestions();
+  }
+});
+
+inputs.addressLine1.addEventListener("blur", () => {
+  // Waits briefly so a click on an option still registers before the list closes.
+  window.setTimeout(() => {
+    if (document.activeElement !== inputs.addressLine1) closeSuggestions();
+  }, 150);
+});
+
+addressForm.addEventListener("input", () => {
   addressStatus.textContent = "";
   updateAddressState();
 });
 
-addressInput.addEventListener("blur", () => {
-  addressTouched = true;
-  updateAddressState();
-});
+addressForm.addEventListener("focusout", markTouched);
+addressForm.addEventListener("change", markTouched);
 
 addressForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  const payload = getAddressPayload();
-  if (!payload) return;
+  closeSuggestions();
+  FIELD_KEYS.forEach((key) => touchedFields.add(key));
+  const results = updateAddressState();
+  if (isSendingAddress || hasErrors(results)) return;
+
+  const payload = {
+    type: "address",
+    name: results.name.value,
+    addressLine1: results.addressLine1.value,
+    addressLine2: results.addressLine2.value,
+    city: results.city.value,
+    region: results.region.value,
+    postalCode: results.postalCode.value,
+    country: results.country.value,
+    website: honeypotInput.value,
+  };
 
   isSendingAddress = true;
   addressSubmit.disabled = true;
   addressStatus.textContent = "Sending your address…";
   try {
     await submitResponse(payload);
-    addressInput.value = "";
-    addressTouched = false;
+    clearAddressFields();
     addressStatus.textContent = "Thank you! We've received your address.";
   } catch {
     addressStatus.textContent = "We couldn’t send your address just now. Please try again.";
@@ -293,4 +473,5 @@ addressForm.addEventListener("submit", async (event) => {
   updateAddressState();
 });
 
+// Runs on load too, so values the browser restored or autofilled are checked.
 updateAddressState();
