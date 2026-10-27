@@ -28,11 +28,11 @@
   --error: #7a2e36;
   --border-w: 2rem;
   --border-sprite-h: 6.625rem;
-  /* Vertical gap on both sides of the home-screen title rule (measured from visible ink, not line boxes). */
+  /* Visible-ink gap above and below the home-screen title rule (title→rule and rule→date). */
   --rule-gap: clamp(0.7rem, 2vw, 0.9rem);
   --h1-size: clamp(2.7rem, 10vw, 4.4rem);
-  /* Empty space under the h1 baseline inside its line box, as a multiple of the h1 font size. */
-  --h1-descent: 0.18;
+  /* Lowest title ink sits this far above the h1 line-box bottom, as a multiple of the h1 font size. */
+  --h1-descent: 0.152;
 }
 
 * {
@@ -195,7 +195,7 @@ button {
 
 .intro-section {
   flex: none;
-  padding: clamp(1.5rem, 2vw, 2.5rem) 0 1em;
+  padding: clamp(1.5rem, 2vw, 2.5rem) 0 0;
 }
 
 .intro-content {
@@ -257,11 +257,14 @@ h2 {
   line-height: 1.3;
 }
 
+/* Padding-top sets the date's cap-height ink about --rule-gap below the rule (0.25em is the ink offset inside the line box). */
 .event-date {
+  padding-top: calc(var(--rule-gap) - 0.25em);
   text-align: center;
 }
 
 .event-location {
+  padding-bottom: 0;
   text-align: center;
 }
 
@@ -300,6 +303,7 @@ h2 {
   font-size: 0.95rem;
   text-decoration: underline;
   text-underline-offset: 0.2em;
+  padding-bottom: 2vh;
 }
 
 .scroll-link:hover {
