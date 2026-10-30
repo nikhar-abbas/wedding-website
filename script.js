@@ -251,7 +251,7 @@ function updateAddressState() {
   showFieldError(regionText, regionTextError, isUnitedStates ? "" : shownError("region"));
 
   addressSubmit.disabled = isSendingAddress;
-  addressHint.textContent = hasErrors(results) ? "Please complete all fields correctly before sending." : "";
+  addressHint.textContent = hasErrors(results) ? "Please complete all fields before sending." : "";
   return results;
 }
 

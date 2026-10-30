@@ -294,14 +294,19 @@ h2 {
   display: flex;
   flex: none;
   align-items: center;
+  vertical-align: middle;
   justify-content: center;
   min-height: 3.25rem;
-  padding: 0.5rem 1rem;
+  padding: 0.5rem 0.5rem 1rem;
   color: var(--purple-dark);
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 700;
-  text-decoration: underline;
+  font-style: italic;
+  text-decoration: wavy underline;
   text-underline-offset: 0.2em;
+  border-top: solid;
+  border-top-width: 2px;
+  border-top-color: var(--purple-dark);
 }
 
 .scroll-link:hover {
@@ -523,7 +528,7 @@ button:focus-visible {
   }
 
   .scroll-link {
-    font-size: 0.78rem;
+    font-size: 1rem;
   }
 
   .save-the-date-banner {

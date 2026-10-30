@@ -1,0 +1,49 @@
+/* The Lotzo demo has no comma or question mark, so those two characters fall through to the sans-serif stack. */
+@font-face {
+  font-family: "Lotzo";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/lotzo-regular.ttf") format("truetype");
+  unicode-range: U+0020-002B, U+002D-003E, U+0040-007E;
+}
+
+@font-face {
+  font-family: "Open Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../assets/fonts/open-sans-variable-latin.woff2") format("woff2");
+}
+
+body {
+  box-sizing: border-box;
+  min-height: 100vh;
+  margin: 0;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #C9B8E0;
+  color: #2E3B4E;
+  font-family: "Open Sans", system-ui, -apple-system, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-family: "Lotzo", "Open Sans", system-ui, -apple-system, sans-serif;
+  font-weight: 400;
+  font-size: clamp(2.5rem, 9vw, 6rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  font-size: 1.25rem;
+}
