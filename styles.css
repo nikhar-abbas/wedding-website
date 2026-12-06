@@ -16,7 +16,7 @@
 
 :root {
   color-scheme: light;
-  --plum: #3d2c44;
+  --plum: #241477;
   --purple: #755982;
   --purple-dark: #60476b;
   --purple-soft: #e5dbe9;
@@ -26,8 +26,8 @@
   --muted: #615669;
   --focus: #4f3560;
   --error: #7a2e36;
-  --border-w: 7rem;
-  --border-sprite-h: 25.625rem;
+  --border-w: 5rem;
+  --border-sprite-h: 8rem;
   /* Visible-ink gap above and below the home-screen title rule (title→rule and rule→date). */
   --rule-gap: clamp(0.7rem, 2vw, 0.9rem);
   --h1-size: clamp(2.7rem, 10vw, 4.4rem);
@@ -83,7 +83,7 @@ button {
   bottom: 0;
   left: 0;
   width: var(--border-w);
-  background: url("assets/border-sprite.png") 0 0 / var(--border-w) var(--border-sprite-h) repeat-y;
+  background: url("assets/blue-flower.png") 0 0 / var(--border-w) var(--border-sprite-h) repeat-y;
   pointer-events: none;
 }
 
@@ -268,15 +268,17 @@ h2 {
   display: flex;
   flex: 1;
   min-height: 0;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
   background: var(--paper);
-  padding: var(--rule-gap) clamp(1.15rem, 5vw, 3rem) 0.5rem;
+  padding: var(--rule-gap) clamp(1.15rem, 5vw, 3rem) 0;
 }
 
 .photo-frame {
   position: relative;
-  flex: none;
-  height: 100%;
+  flex: 1 1 0;
+  min-height: 0;
   max-width: 100%;
   aspect-ratio: 2075 / 3130;
 }
@@ -288,6 +290,17 @@ h2 {
   object-fit: cover;
   /* Keeps the photo's bottom edge flush with the frame when a narrow screen crops the top. */
   object-position: center bottom;
+}
+
+/* Sits exactly over the still with the same crop, so the loop replaces the photo in place. */
+.invitation-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  display: block;
 }
 
 .scroll-link {
@@ -318,39 +331,35 @@ h2 {
   outline-offset: -4px;
 }
 
-/* Endless right-to-left marquee laid over the bottom of the photo: the trimmed PNG tiles horizontally and the background shifts by exactly one tile. */
-.save-the-date-banner {
-  --sts-height: 3.5rem;
-  --sts-tile-width: calc(var(--sts-height) * 2030 / 277);
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  width: 100vw;
-  z-index: 1;
-  transform: translateX(-50%);
-  height: var(--sts-height);
-  overflow: hidden;
-  background-color: transparent;
-  background-image: url("assets/photos/SAVETHEDATE-banner.png");
-  background-repeat: repeat-x;
-  background-size: var(--sts-tile-width) var(--sts-height);
-  background-position: 0 center;
+/* Popover reset: the image sits above everything (top layer) and never blocks clicks. */
+.save-the-date-gif {
+  position: fixed;
+  inset: auto;
+  top: 35vh;
+  left: 0;
+  width: clamp(9rem, 80vw, 30rem);
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
   pointer-events: none;
-  animation: save-the-date-scroll 6s linear infinite;
+  mix-blend-mode: normal;
+  animation: save-the-date-gif-travel 8s linear infinite;
 }
 
-@keyframes save-the-date-scroll {
+@keyframes save-the-date-gif-travel {
   from {
-    background-position: 0 center;
+    transform: translateX(-100%);
   }
 
   to {
-    background-position: calc(var(--sts-tile-width) * -1) center;
+    transform: translateX(100vw);
   }
 }
 
 .text-section {
-  padding: clamp(3rem, 8vw, 5rem) 0 clamp(2.5rem, 6vw, 4rem);
+  padding: clamp(1.25rem, 4vw, 2rem) 0 clamp(1rem, 3vw, 1.5rem);
   text-align: center;
 }
 
@@ -510,8 +519,8 @@ button:focus-visible {
 
 @media (max-width: 599px) {
   :root {
-    --border-w: 1.5rem;
-    --border-sprite-h: 5rem;
+    --border-w: 1.75rem;
+    --border-sprite-h: 3rem;
     --h1-size: clamp(1.7rem, 8.5vw, 2.4rem);
   }
 
@@ -530,16 +539,12 @@ button:focus-visible {
   .scroll-link {
     font-size: 1rem;
   }
-
-  .save-the-date-banner {
-    --sts-height: 2rem;
-  }
 }
 
 @media (max-width: 359px) {
   :root {
     --border-w: 1.25rem;
-    --border-sprite-h: 4.125rem;
+    --border-sprite-h: 2.125rem;
   }
 }
 
@@ -558,8 +563,13 @@ button:focus-visible {
     animation-duration: 0.01ms !important;
   }
 
-  /* The banner would otherwise loop at 0.01ms per cycle; keep it static instead. */
-  .save-the-date-banner {
-    animation: none;
+  /* The travelling GIF is motion-only, so hide it instead of letting it jump across the screen. */
+  .save-the-date-gif {
+    display: none;
+  }
+
+  /* Reduced motion shows the still photo instead of the looping video. */
+  .invitation-video {
+    display: none;
   }
 }

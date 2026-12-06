@@ -8,7 +8,6 @@
       content="A wedding invitation for Maye and Nikhar. Please share your name and mailing address."
     >
     <title>Maye &amp; Nikhar — Wedding Invitation</title>
-    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
     <script src="script.js" defer></script>
   </head>
@@ -32,14 +31,16 @@
           <div class="photo-frame">
             <img
               class="invitation-image"
-              src="assets/photos/008730500005.jpg"
-              alt="Maye and Nikhar at the Louisiana Museum of Modern Art"
-              width="2075"
-              height="3130"
+              src="assets/photos/IMG_8886.jpg"
+              alt="Maye and Nikhar walking along a beach path toward the sea"
+              width="1500"
+              height="2000"
               loading="eager"
               decoding="async"
             >
-            <div class="save-the-date-banner" role="img" aria-label="Save the date!"></div>
+            <video class="invitation-video" autoplay muted loop playsinline preload="auto" poster="assets/photos/IMG_8886.jpg" aria-hidden="true">
+              <source src="assets/photos/IMG_8886.m4v" type="video/mp4">
+            </video>
           </div>
         </section>
 
@@ -304,5 +305,13 @@
         </section>
       </dialog>
     </main>
+    <img
+      class="save-the-date-gif"
+      popover="manual"
+      src="assets/photos/SaveTheDate-animation.gif"
+      alt="Save the date!"
+      width="2732"
+      height="2048"
+    >
   </body>
 </html>
