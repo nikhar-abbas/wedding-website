@@ -1,33 +1,26 @@
 @font-face {
-  font-family: "Open Sans";
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url("assets/fonts/open-sans-variable-latin.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Jegore";
+  font-family: "Berlin Sans";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("assets/fonts/jegore-regular.ttf") format("truetype");
+  src: url("assets/fonts/berlin-sans.woff") format("woff");
 }
 
 :root {
   color-scheme: light;
-  --plum: #241477;
-  --purple: #755982;
-  --purple-dark: #60476b;
-  --purple-soft: #e5dbe9;
-  --lavender-cream: #f6f1f7;
-  --paper: #fbf8f2;
+  --plum: #281419;
+  --purple: #281419;
+  --purple-dark: #281419;
+  --blue-pop: #1328de;
+  --lavender-cream: #281419;
+  --paper: #848344;
   --paper-edge: #f0e8dc;
-  --muted: #615669;
+  --muted: #281419;
   --focus: #4f3560;
   --error: #7a2e36;
-  --border-w: 5rem;
-  --border-sprite-h: 8rem;
+  --gif-background: #ced4b2;
+  --border-w: 3rem;
+  --border-sprite-h: 5rem;
   /* Visible-ink gap above and below the home-screen title rule (title→rule and rule→date). */
   --rule-gap: clamp(0.7rem, 2vw, 0.9rem);
   --h1-size: clamp(2.7rem, 10vw, 4.4rem);
@@ -52,7 +45,7 @@ body {
   overflow-x: hidden;
   color: var(--plum);
   background: var(--paper);
-  font-family: "Open Sans", system-ui, -apple-system, sans-serif;
+  font-family: "Berlin Sans", system-ui, -apple-system, sans-serif;
   font-size: 1rem;
   line-height: 1.55;
 }
@@ -75,7 +68,7 @@ button {
 }
 
 /* Decorative border: a pre-rotated 2-tile sprite repeated down each edge. */
-.invitation-shell::before,
+/* .invitation-shell::before,
 .invitation-shell::after {
   content: "";
   position: absolute;
@@ -85,7 +78,7 @@ button {
   width: var(--border-w);
   background: url("assets/blue-flower.png") 0 0 / var(--border-w) var(--border-sprite-h) repeat-y;
   pointer-events: none;
-}
+} */
 
 .invitation-shell::after {
   left: auto;
@@ -118,7 +111,7 @@ button {
   max-height: calc(100dvh - 1.5rem);
   padding: 0;
   overflow-y: auto;
-  border: 1px solid var(--purple-soft);
+  border: 1px solid var(--purple-dark);
   background: var(--paper);
   color: var(--plum);
 }
@@ -213,7 +206,7 @@ h2 {
   max-width: 100%;
   margin: 0;
   color: var(--plum);
-  font-family: "Jegore", "Open Sans", system-ui, sans-serif;
+  font-family: "Berlin Sans", system-ui, sans-serif;
   font-weight: 400;
   line-height: 1.08;
   overflow-wrap: anywhere;
@@ -261,46 +254,7 @@ h2 {
   width: min(64rem, calc(100% - 2.3rem));
   margin: calc(var(--rule-gap) - var(--h1-descent) * var(--h1-size)) auto 0;
   border: 0;
-  border-top: 1px solid var(--purple-soft);
-}
-
-.image-section {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  background: var(--paper);
-  padding: var(--rule-gap) clamp(1.15rem, 5vw, 3rem) 0;
-}
-
-.photo-frame {
-  position: relative;
-  flex: 1 1 0;
-  min-height: 0;
-  max-width: 100%;
-  aspect-ratio: 2075 / 3130;
-}
-
-.invitation-image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  /* Keeps the photo's bottom edge flush with the frame when a narrow screen crops the top. */
-  object-position: center bottom;
-}
-
-/* Sits exactly over the still with the same crop, so the loop replaces the photo in place. */
-.invitation-video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center bottom;
-  display: block;
+  border-top: 1px solid var(--purple-dark);
 }
 
 .scroll-link {
@@ -311,12 +265,12 @@ h2 {
   justify-content: center;
   min-height: 3.25rem;
   padding: 0.5rem 0.5rem 1rem;
-  color: var(--purple-dark);
+  color: var(--blue-pop);
   font-size: 1rem;
   font-weight: 700;
-  font-style: italic;
-  text-decoration: wavy underline;
-  text-underline-offset: 0.2em;
+  font-style: normal;
+  text-decoration: underline;
+  text-underline-offset: 0.6em;
   border-top: solid;
   border-top-width: 2px;
   border-top-color: var(--purple-dark);
@@ -331,31 +285,22 @@ h2 {
   outline-offset: -4px;
 }
 
-/* Popover reset: the image sits above everything (top layer) and never blocks clicks. */
+/* The artwork sits off-centre inside the GIF's own frame, so nudge it to the middle and clip the empty edge. */
 .save-the-date-gif {
-  position: fixed;
-  inset: auto;
-  top: 35vh;
-  left: 0;
-  width: clamp(9rem, 80vw, 30rem);
-  height: auto;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  pointer-events: none;
-  mix-blend-mode: normal;
-  animation: save-the-date-gif-travel 8s linear infinite;
+  display: block;
+  width: min(80vw, 30rem);
+  aspect-ratio: 2732 / 2048;
+  overflow: hidden;
+  background: var(--gif-background);
+  margin: clamp(0.75rem, 3vh, 1.5rem) auto;
+  box-shadow: 0 0 8px 8px var(--paper) inset;
 }
 
-@keyframes save-the-date-gif-travel {
-  from {
-    transform: translateX(-100%);
-  }
-
-  to {
-    transform: translateX(100vw);
-  }
+.save-the-date-gif img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: translate(4.14%, 6.03%);
 }
 
 .text-section {
@@ -389,7 +334,7 @@ h2 {
 .ornament span:nth-child(2) {
   width: 0.5rem;
   height: 0.5rem;
-  background: var(--purple-soft);
+  background: var(--purple-dark);
 }
 
 .invitation-copy {
@@ -480,12 +425,12 @@ button:focus-visible {
 }
 
 .address-suggestions li + li {
-  border-top: 1px solid var(--purple-soft);
+  border-top: 1px solid var(--purple-dark);
 }
 
 .address-suggestions li[aria-selected="true"],
 .address-suggestions li:hover {
-  background: var(--purple-soft);
+  background: var(--purple-dark);
 }
 
 .form-status {
@@ -561,15 +506,5 @@ button:focus-visible {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
-  }
-
-  /* The travelling GIF is motion-only, so hide it instead of letting it jump across the screen. */
-  .save-the-date-gif {
-    display: none;
-  }
-
-  /* Reduced motion shows the still photo instead of the looping video. */
-  .invitation-video {
-    display: none;
   }
 }

@@ -207,7 +207,6 @@ const closeDetails = document.querySelector("#close-details");
 openDetails.addEventListener("click", (event) => {
   event.preventDefault();
   detailsDialog.showModal();
-  raiseSaveTheDateGif();
 });
 
 closeDetails.addEventListener("click", () => detailsDialog.close());
@@ -215,15 +214,6 @@ closeDetails.addEventListener("click", () => detailsDialog.close());
 detailsDialog.addEventListener("click", (event) => {
   if (event.target === detailsDialog) detailsDialog.close();
 });
-
-// The GIF is a popover so it sits above the page and the open details dialog (both in the top layer).
-// Top-layer order follows show order, so re-showing it after the dialog opens keeps it on top.
-const saveTheDateGif = document.querySelector(".save-the-date-gif");
-function raiseSaveTheDateGif() {
-  saveTheDateGif.hidePopover?.();
-  saveTheDateGif.showPopover?.();
-}
-raiseSaveTheDateGif();
 
 function showRegionControl() {
   const isUnitedStates = countrySelect.value === "US";
