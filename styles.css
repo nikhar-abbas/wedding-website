@@ -185,6 +185,7 @@ button {
 
 .intro-section {
   flex: none;
+  margin-top: auto;
   padding: clamp(1.5rem, 2vw, 2.5rem) 0 0;
 }
 
@@ -254,7 +255,7 @@ h2 {
   width: min(64rem, calc(100% - 2.3rem));
   margin: calc(var(--rule-gap) - var(--h1-descent) * var(--h1-size)) auto 0;
   border: 0;
-  border-top: 1px solid var(--purple-dark);
+  border-top: 2px solid var(--purple-dark);
 }
 
 .scroll-link {
@@ -274,9 +275,10 @@ h2 {
   border-top: solid;
   border-top-width: 2px;
   border-top-color: var(--purple-dark);
+  border-bottom: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: var(--purple-dark);
 }
-
-.scroll-link:hover {
   color: var(--plum);
 }
 
@@ -292,8 +294,9 @@ h2 {
   aspect-ratio: 2732 / 2048;
   overflow: hidden;
   background: var(--gif-background);
-  margin: clamp(0.75rem, 3vh, 1.5rem) auto;
-  box-shadow: 0 0 8px 8px var(--paper) inset;
+  margin: 0.5rem auto;
+  /* box-shadow: 0 0 4px 4px var(--paper) inset; */
+  box-shadow: 0 0 2px 2px #de1313 inset;
 }
 
 .save-the-date-gif img {
@@ -425,7 +428,7 @@ button:focus-visible {
 }
 
 .address-suggestions li + li {
-  border-top: 1px solid var(--purple-dark);
+  border-top: 2px solid var(--purple-dark);
 }
 
 .address-suggestions li[aria-selected="true"],
