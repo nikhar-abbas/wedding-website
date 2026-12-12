@@ -9,11 +9,13 @@
 :root {
   color-scheme: light;
   --plum: #281419;
-  --purple: #281419;
+  --purple: #6f3b8d;
+  --purple-er: #5c3075;
   --purple-dark: #281419;
   --blue-pop: #1328de;
   --lavender-cream: #281419;
   --paper: #848344;
+  --red: #bb1010;
   --paper-edge: #f0e8dc;
   --muted: #281419;
   --focus: #4f3560;
@@ -169,7 +171,7 @@ button {
   margin: 1.2rem auto 0;
   padding: 0.65rem 1.4rem;
   border: 1px solid var(--purple-dark);
-  background: var(--purple);
+  background: var(--purple-dark);
   color: #fff;
   cursor: pointer;
 }
@@ -185,7 +187,7 @@ button {
 
 .intro-section {
   flex: none;
-  margin-top: auto;
+  margin-bottom: 0.5rem;
   padding: clamp(1.5rem, 2vw, 2.5rem) 0 0;
 }
 
@@ -215,7 +217,21 @@ h2 {
 
 h1 {
   font-size: var(--h1-size);
+  font-family: "Moldie", system-ui, sans-serif;
   letter-spacing: 0.035em;
+  color: var(--purple);
+  text-shadow:
+    0.03em 0.03em 0 var(--plum),
+    0.06em 0.06em 0 var(--plum),
+    0.09em 0.09em 0 var(--plum),
+    0.12em 0.12em 0 var(--plum),
+    0.15em 0.15em 0 var(--plum);
+}
+
+@font-face {
+  font-family: "Moldie";
+  src: url("assets/fonts/moldie-demo.otf") format("opentype");
+  font-display: swap;
 }
 
 h2 {
@@ -251,13 +267,6 @@ h2 {
   text-align: center;
 }
 
-.title-rule {
-  width: min(64rem, calc(100% - 2.3rem));
-  margin: calc(var(--rule-gap) - var(--h1-descent) * var(--h1-size)) auto 0;
-  border: 0;
-  border-top: 2px solid var(--purple-dark);
-}
-
 .scroll-link {
   display: flex;
   flex: none;
@@ -265,19 +274,21 @@ h2 {
   vertical-align: middle;
   justify-content: center;
   min-height: 3.25rem;
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
   padding: 0.5rem 0.5rem 1rem;
-  color: var(--blue-pop);
+  color: var(--purple-er);
   font-size: 1rem;
   font-weight: 700;
   font-style: normal;
   text-decoration: underline;
   text-underline-offset: 0.6em;
-  border-top: solid;
+  /* border-top: solid;
   border-top-width: 2px;
   border-top-color: var(--purple-dark);
   border-bottom: solid;
   border-bottom-width: 2px;
-  border-bottom-color: var(--purple-dark);
+  border-bottom-color: var(--purple-dark); */
 }
   color: var(--plum);
 }
@@ -294,9 +305,9 @@ h2 {
   aspect-ratio: 2732 / 2048;
   overflow: hidden;
   background: var(--gif-background);
-  margin: 0.5rem auto;
+  margin: auto;
   /* box-shadow: 0 0 4px 4px var(--paper) inset; */
-  box-shadow: 0 0 2px 2px #de1313 inset;
+  box-shadow: 0 0 2px 2px var(--purple) inset;
 }
 
 .save-the-date-gif img {
@@ -330,7 +341,7 @@ h2 {
 .ornament span {
   width: 0.34rem;
   height: 0.34rem;
-  border: 1px solid var(--purple);
+  border: 1px solid var(--purple-dark);
   transform: rotate(45deg);
 }
 
