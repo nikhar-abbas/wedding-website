@@ -1,15 +1,8 @@
-@font-face {
-  font-family: "Berlin Sans";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("assets/fonts/berlin-sans.woff") format("woff");
-}
-
 :root {
   color-scheme: light;
   --plum: #281419;
   --purple: #6f3b8d;
+  --purple-alpha: rgba(136, 65, 178, 1);
   --purple-er: #5c3075;
   --purple-dark: #281419;
   --blue-pop: #1328de;
@@ -47,8 +40,8 @@ body {
   overflow-x: hidden;
   color: var(--plum);
   background: var(--paper);
-  font-family: "Berlin Sans", system-ui, -apple-system, sans-serif;
-  font-size: 1rem;
+  font-family: "Gill Sans", "Gill Sans MT", system-ui, -apple-system, sans-serif;
+  font-size: 1.2rem;
   line-height: 1.55;
 }
 
@@ -143,7 +136,7 @@ button {
 
 .address-section h2 {
   margin: 0 0 1rem;
-  font-size: 1.2rem;
+  font-size: 1.4rem;
   text-align: center;
 }
 
@@ -209,7 +202,7 @@ h2 {
   max-width: 100%;
   margin: 0;
   color: var(--plum);
-  font-family: "Berlin Sans", system-ui, sans-serif;
+  font-family: "Gill Sans", "Gill Sans MT", system-ui, sans-serif;
   font-weight: 400;
   line-height: 1.08;
   overflow-wrap: anywhere;
@@ -235,7 +228,7 @@ h1 {
 }
 
 h2 {
-  font-size: clamp(2.7rem, 10vw, 4.25rem);
+  font-size: clamp(3.1rem, 12vw, 4.8rem);
   letter-spacing: 0.025em;
 }
 
@@ -251,7 +244,7 @@ h2 {
   padding-top: 0.3rem;
   padding-bottom: 0.3rem;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 1.1rem;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -275,22 +268,15 @@ h2 {
   justify-content: center;
   min-height: 3.25rem;
   margin-top: 0.5rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 2rem;
   padding: 0.5rem 0.5rem 1rem;
   color: var(--purple-er);
-  font-size: 1rem;
+  font-size: 1.2rem;
   font-weight: 700;
   font-style: normal;
   text-decoration: underline;
   text-underline-offset: 0.6em;
-  /* border-top: solid;
-  border-top-width: 2px;
-  border-top-color: var(--purple-dark);
-  border-bottom: solid;
-  border-bottom-width: 2px;
-  border-bottom-color: var(--purple-dark); */
-}
-  color: var(--plum);
+  text-decoration-thickness: 2px;
 }
 
 .scroll-link:focus-visible {
@@ -307,7 +293,7 @@ h2 {
   background: var(--gif-background);
   margin: auto;
   /* box-shadow: 0 0 4px 4px var(--paper) inset; */
-  box-shadow: 0 0 2px 2px var(--purple) inset;
+  box-shadow: 0 0 2px 2px var(--purple-alpha) inset;
 }
 
 .save-the-date-gif img {
@@ -326,28 +312,13 @@ h2 {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.42rem;
+  gap: 0.6rem;
   margin: 0.95rem auto 0.95rem;
 }
 
-.ornament::before,
-.ornament::after {
-  width: 2.3rem;
-  height: 1px;
-  background: #bba9c3;
-  content: "";
-}
-
 .ornament span {
-  width: 0.34rem;
-  height: 0.34rem;
-  border: 1px solid var(--purple-dark);
-  transform: rotate(45deg);
-}
-
-.ornament span:nth-child(2) {
-  width: 0.5rem;
-  height: 0.5rem;
+  width: 1.2rem;
+  height: 2px;
   background: var(--purple-dark);
 }
 
@@ -355,7 +326,7 @@ h2 {
   max-width: 27rem;
   margin: 0 auto;
   color: var(--muted);
-  font-size: 0.94rem;
+  font-size: 1.15rem;
 }
 
 .invitation-copy p {
@@ -405,14 +376,14 @@ button:focus-visible {
   min-height: 1.35rem;
   margin: 0.3rem 0 0;
   color: var(--error);
-  font-size: 0.86rem;
+  font-size: 1.05rem;
 }
 
 .field-hint,
 .interaction-hint {
   margin: 0.32rem 0 0;
   color: var(--muted);
-  font-size: 0.82rem;
+  font-size: 1.02rem;
 }
 
 .interaction-hint {
@@ -433,7 +404,7 @@ button:focus-visible {
 .address-suggestions li {
   padding: 0.6rem 0.8rem;
   min-height: 2.6rem;
-  font-size: 0.94rem;
+  font-size: 1.15rem;
   overflow-wrap: anywhere;
   cursor: pointer;
 }
@@ -451,7 +422,7 @@ button:focus-visible {
   min-height: 1.4rem;
   margin: 0.55rem 0 0;
   color: var(--muted);
-  font-size: 0.86rem;
+  font-size: 1.05rem;
   text-align: center;
 }
 
@@ -492,11 +463,11 @@ button:focus-visible {
   }
 
   .event-detail {
-    font-size: 0.78rem;
+    font-size: 0.98rem;
   }
 
   .scroll-link {
-    font-size: 1rem;
+    font-size: 1.2rem;
   }
 }
 
