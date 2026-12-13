@@ -227,8 +227,8 @@ function hasErrors(results) {
   return Object.keys(results).some(function (key) { return results[key].error !== ""; });
 }
 
-function guardSpreadsheetFormula(name) {
-  return /^[=+\-@\t\r]/.test(name) ? "'" + name : name;
+function guardSpreadsheetFormula(value) {
+  return /^[=+\-@\t\r]/.test(value) ? "'" + value : value;
 }
 
 function getRecentRows(sheet) {

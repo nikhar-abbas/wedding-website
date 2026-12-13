@@ -8,6 +8,7 @@
       content="A wedding invitation for Maye and Nikhar. Please share your name and mailing address."
     >
     <title>Maye &amp; Nikhar — Wedding Invitation</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
     <script src="script.js" defer></script>
   </head>
@@ -72,7 +73,7 @@
           <div class="content-column">
             <!-- <h2 id="address-heading">What is your address?</h2> -->
             <form id="address-form" class="address-form" autocomplete="on" novalidate>
-              <div class="name-field">
+              <div class="form-field">
                 <label for="guest-name">Your name</label>
                 <input
                   id="guest-name"
@@ -86,7 +87,7 @@
                 <p class="field-error" id="name-error" aria-live="polite"></p>
               </div>
 
-              <div class="name-field">
+              <div class="form-field">
                 <label for="country">Country</label>
                 <select
                   id="country"
@@ -148,7 +149,7 @@
                 <p class="field-error" id="country-error" aria-live="polite"></p>
               </div>
               
-              <div class="name-field">
+              <div class="form-field">
                 <label for="address-line1">Address line 1</label>
                 <input
                   id="address-line1"
@@ -168,7 +169,7 @@
                 <p class="field-error" id="address-line1-error" aria-live="polite"></p>
               </div>
 
-              <div class="name-field">
+              <div class="form-field">
                 <label for="address-line2">Address line 2 (optional)</label>
                 <input
                   id="address-line2"
@@ -182,7 +183,7 @@
               </div>
 
               <div class="address-row">
-                <div class="name-field">
+                <div class="form-field">
                   <label for="city">City</label>
                   <input
                     id="city"
@@ -197,7 +198,7 @@
                 </div>
 
                 <!-- Only one region control is active: the select for the US, the text input elsewhere. -->
-                <div class="name-field" id="region-select-field">
+                <div class="form-field" id="region-select-field">
                   <label for="region-select">State / Region</label>
                   <select
                     id="region-select"
@@ -262,7 +263,7 @@
                   <p class="field-error" id="region-select-error" aria-live="polite"></p>
                 </div>
 
-                <div class="name-field" id="region-text-field" hidden>
+                <div class="form-field" id="region-text-field" hidden>
                   <label for="region-text">State / Region (optional)</label>
                   <input
                     id="region-text"
@@ -276,7 +277,7 @@
                   <p class="field-error" id="region-text-error" aria-live="polite"></p>
                 </div>
 
-                <div class="name-field">
+                <div class="form-field">
                   <label for="postal-code">Postal code</label>
                   <input
                     id="postal-code"

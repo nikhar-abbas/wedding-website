@@ -13,8 +13,6 @@
   /* Visible-ink gap above and below the home-screen title rule (title→rule and rule→date). */
   --rule-gap: clamp(0.7rem, 2vw, 0.9rem);
   --h1-size: clamp(2.7rem, 10vw, 4.4rem);
-  /* Lowest title ink sits this far above the h1 line-box bottom, as a multiple of the h1 font size. */
-  --h1-descent: 0.152;
 }
 
 * {
@@ -317,15 +315,15 @@ h2 {
   margin: 0.95rem 0;
 }
 
-.name-field label {
+.form-field label {
   display: block;
   margin-bottom: 0.35rem;
   color: var(--plum);
   font-weight: 500;
 }
 
-.name-field input,
-.name-field select {
+.form-field input,
+.form-field select {
   width: 100%;
   min-height: 2.9rem;
   padding: 0.55rem 0.8rem;
@@ -342,20 +340,20 @@ h2 {
   color: var(--paper);
 }
 
-.name-field input:focus-visible,
-.name-field select:focus-visible,
+.form-field input:focus-visible,
+.form-field select:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 
-.name-field input:focus-visible,
-.name-field select:focus-visible {
+.form-field input:focus-visible,
+.form-field select:focus-visible {
   border-color: var(--plum);
 }
 
-.name-field input[aria-invalid="true"],
-.name-field select[aria-invalid="true"] {
+.form-field input[aria-invalid="true"],
+.form-field select[aria-invalid="true"] {
   border-color: var(--error);
 }
 
@@ -446,8 +444,8 @@ button:focus-visible {
   }
 
   .event-detail,
-  .name-field input,
-  .name-field select {
+  .form-field input,
+  .form-field select {
     font-size: 0.98rem;
   }
 }

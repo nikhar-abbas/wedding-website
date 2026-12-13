@@ -1,3 +1,4 @@
+// The Apps Script /exec URL; when empty, sends are mocked.
 const ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbzkjVEkyDZEVR3bqaO2Xi-x5pHmGt9WpybIbfcDFtaz1C-dW-w1PMAwBZfBr_zT2pD_/exec";
 
 const addressForm = document.querySelector("#address-form");
@@ -42,6 +43,7 @@ const keyByFieldName = {
   country: "country",
 };
 
+// `?mock=fail` simulates a failed send for testing.
 const mockFailure = new URLSearchParams(window.location.search).get("mock") === "fail";
 
 const FIELD_KEYS = Object.values(keyByFieldName);
@@ -353,7 +355,8 @@ function closeSuggestions() {
 }
 
 // Danish floor and door after the house number without a comma, e.g. "Store Mølle Vej 5 6 tv." or "Vej 5 st. th".
-const DANISH_UNIT_PATTERN = /^(.*?\d+\s?[A-Za-z]?)\s+((?:st|kl|\d{1,2})\.?(?:\s*(?:tv|th|mf|\d{1,3})\.?)?)$/i;
+// A floor ("st.", "kl." or "2.") must be followed by a door, or be a floor marker itself, so "Vej 5 12" is not split.
+const DANISH_UNIT_PATTERN = /^(.*?\d+\s?[A-Za-z]?)\s+((?:(?:st|kl|\d{1,2})(?:\.\s*|\s+)(?:tv|th|mf|\d{1,3})\.?)|(?:st|kl)\.?|\d{1,2}\.)$/i;
 
 // Splits the typed street line into the part to search for and a unit (e.g. "6 tv.") that is added to each
 // suggestion's street line. The unit is whatever follows the first comma, or the floor and door for Danish addresses.
