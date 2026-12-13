@@ -2,20 +2,14 @@
   color-scheme: light;
   --plum: #281419;
   --purple: #6f3b8d;
-  --purple-alpha: rgba(136, 65, 178, 1);
-  --purple-er: #5c3075;
-  --purple-dark: #281419;
-  --blue-pop: #1328de;
-  --lavender-cream: #281419;
+  --purple-bright: #8841b2;
+  --purple-deep: #5c3075;
   --paper: #848344;
-  --red: #bb1010;
   --paper-edge: #f0e8dc;
-  --muted: #281419;
   --focus: #4f3560;
   --error: #7a2e36;
   --gif-background: #ced4b2;
   --border-w: 3rem;
-  --border-sprite-h: 5rem;
   /* Visible-ink gap above and below the home-screen title rule (title→rule and rule→date). */
   --rule-gap: clamp(0.7rem, 2vw, 0.9rem);
   --h1-size: clamp(2.7rem, 10vw, 4.4rem);
@@ -56,29 +50,9 @@ button {
 }
 
 .invitation-shell {
-  position: relative;
   width: 100%;
-  /* Gutter for the decorative border on both edges; content never sits under it. */
+  /* Side gutters keep content clear of the page edges. */
   padding-inline: var(--border-w);
-}
-
-/* Decorative border: a pre-rotated 2-tile sprite repeated down each edge. */
-/* .invitation-shell::before,
-.invitation-shell::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: var(--border-w);
-  background: url("assets/blue-flower.png") 0 0 / var(--border-w) var(--border-sprite-h) repeat-y;
-  pointer-events: none;
-} */
-
-.invitation-shell::after {
-  left: auto;
-  right: 0;
-  transform: scaleX(-1);
 }
 
 .page-section {
@@ -105,13 +79,13 @@ button {
   max-height: calc(100dvh - 1.5rem);
   padding: 0;
   overflow-y: auto;
-  border: 1px solid var(--purple-dark);
+  border: 1px solid var(--plum);
   background: var(--paper);
   color: var(--plum);
 }
 
 .details-dialog::backdrop {
-  background: rgba(61, 44, 68, 0.55);
+  background: rgb(40 20 25 / 0.55);
 }
 
 .dialog-close {
@@ -156,14 +130,14 @@ button {
   min-width: 9rem;
   margin: 1.2rem auto 0;
   padding: 0.65rem 1.4rem;
-  border: 1px solid var(--purple-dark);
-  background: var(--purple-er);
+  border: 1px solid var(--plum);
+  background: var(--purple-deep);
   color: #fff;
   cursor: pointer;
 }
 
 .submit-button:hover:not(:disabled) {
-  background: var(--purple-dark);
+  background: var(--plum);
 }
 
 .submit-button:disabled {
@@ -195,7 +169,6 @@ h2 {
   max-width: 100%;
   margin: 0;
   color: var(--plum);
-  font-family: "Gill Sans", "Gill Sans MT", system-ui, sans-serif;
   font-weight: 400;
   line-height: 1.08;
   overflow-wrap: anywhere;
@@ -227,8 +200,6 @@ h2 {
 
 .title-row {
   display: grid;
-  grid-template-columns: auto ;
-  align-items: end;
   gap: 0.75rem;
 }
 
@@ -236,7 +207,7 @@ h2 {
   margin: 0;
   padding-top: 0.3rem;
   padding-bottom: 0.3rem;
-  color: var(--muted);
+  color: var(--plum);
   font-size: 1.1rem;
   font-weight: 700;
   line-height: 1.3;
@@ -257,16 +228,14 @@ h2 {
   display: flex;
   flex: none;
   align-items: center;
-  vertical-align: middle;
   justify-content: center;
   min-height: 3.25rem;
   margin-top: 0.5rem;
   margin-bottom: 2rem;
   padding: 0.5rem 0.5rem 1rem;
-  color: var(--purple-er);
+  color: var(--purple-deep);
   font-size: 1.2rem;
   font-weight: 700;
-  font-style: normal;
   text-decoration: underline;
   text-underline-offset: 0.6em;
   text-decoration-thickness: 2px;
@@ -286,8 +255,7 @@ h2 {
   overflow: hidden;
   background: var(--gif-background);
   margin: auto;
-  /* box-shadow: 0 0 4px 4px var(--paper) inset; */
-  box-shadow: 0 0 2px 2px var(--purple-alpha) inset;
+  box-shadow: 0 0 2px 2px var(--purple-bright) inset;
 }
 
 .save-the-date-gif img {
@@ -315,7 +283,7 @@ h2 {
   height: 3px;
   max-width: 36rem;
   margin: 0.95rem auto;
-  border-top: 3px dotted var(--purple-dark);
+  border-top: 3px dotted var(--plum);
 }
 
 .schedule {
@@ -337,7 +305,7 @@ h2 {
 .invitation-copy {
   max-width: 27rem;
   margin: 0 auto;
-  color: var(--muted);
+  color: var(--plum);
   font-size: 1.15rem;
 }
 
@@ -383,7 +351,7 @@ button:focus-visible {
 
 .name-field input:focus-visible,
 .name-field select:focus-visible {
-  border-color: var(--purple-dark);
+  border-color: var(--plum);
 }
 
 .name-field input[aria-invalid="true"],
@@ -401,7 +369,7 @@ button:focus-visible {
 .field-hint,
 .interaction-hint {
   margin: 0.32rem 0 0;
-  color: var(--muted);
+  color: var(--plum);
   font-size: 1.02rem;
 }
 
@@ -429,7 +397,7 @@ button:focus-visible {
 }
 
 .address-suggestions li + li {
-  border-top: 2px solid var(--purple-dark);
+  border-top: 2px solid var(--plum);
 }
 
 .address-suggestions li[aria-selected="true"],
@@ -441,7 +409,7 @@ button:focus-visible {
 .form-status {
   min-height: 1.4rem;
   margin: 0.55rem 0 0;
-  color: var(--muted);
+  color: var(--plum);
   font-size: 1.05rem;
   text-align: center;
 }
@@ -470,12 +438,7 @@ button:focus-visible {
 @media (max-width: 599px) {
   :root {
     --border-w: 1.75rem;
-    --border-sprite-h: 3rem;
     --h1-size: clamp(1.7rem, 8.5vw, 2.4rem);
-  }
-
-  h1 {
-    font-size: var(--h1-size);
   }
 
   .title-row {
@@ -487,16 +450,11 @@ button:focus-visible {
   .name-field select {
     font-size: 0.98rem;
   }
-
-  .scroll-link {
-    font-size: 1.2rem;
-  }
 }
 
 @media (max-width: 359px) {
   :root {
     --border-w: 1.25rem;
-    --border-sprite-h: 2.125rem;
   }
 }
 
