@@ -365,6 +365,13 @@ function closeSuggestions() {
 }
 
 // Only suggestions for the selected country are shown. Any failure or a 5-second timeout shows nothing.
+// Text the guest typed after the first comma (e.g. "6 tv.") is added to each suggestion's street line.
+function typedUnit() {
+  const typedLine = inputs.addressLine1.value;
+  const commaIndex = typedLine.indexOf(",");
+  return commaIndex === -1 ? "" : normalizeText(typedLine.slice(commaIndex + 1));
+}
+
 async function fetchSuggestions(query) {
   const controller = new AbortController();
   const timeoutId = window.setTimeout(() => controller.abort(), SUGGESTION_TIMEOUT_MS);
@@ -378,10 +385,12 @@ async function fetchSuggestions(query) {
     if (controller.signal.aborted) return;
 
     const country = countrySelect.value.toUpperCase();
+    const unit = typedUnit();
     const features = Array.isArray(data.features) ? data.features : [];
     renderSuggestions(features
       .map(toSuggestion)
-      .filter((suggestion) => suggestion && suggestion.countryCode === country));
+      .filter((suggestion) => suggestion && suggestion.countryCode === country)
+      .map((suggestion) => (unit ? { ...suggestion, line1: `${suggestion.line1}, ${unit}` } : suggestion)));
   } catch {
     // Manual entry keeps working, so a failed lookup is silent.
     if (suggestionController === controller) closeSuggestions();
@@ -397,7 +406,6 @@ function chooseSuggestion(index) {
 
   // Line 2 is left alone. Empty suggestion fields keep what the guest already typed.
   inputs.addressLine1.value = suggestion.line1;
-  if (suggestion.city) inputs.city.value = suggestion.city;
   if (suggestion.postalCode) inputs.postalCode.value = suggestion.postalCode;
   if (countrySelect.value === "US") {
     regionSelect.value = findUnitedStatesCode(suggestion.state);
@@ -412,7 +420,8 @@ function chooseSuggestion(index) {
 
 inputs.addressLine1.addEventListener("input", () => {
   closeSuggestions();
-  const query = normalizeText(inputs.addressLine1.value);
+  // Only the text before the first comma is searched, so a unit such as ", 6 tv." is not sent.
+  const query = normalizeText(inputs.addressLine1.value.split(",")[0]);
   if (Array.from(query).length < SUGGESTION_MIN_LENGTH) return;
   suggestionTimer = window.setTimeout(() => fetchSuggestions(query), SUGGESTION_DEBOUNCE_MS);
 });
