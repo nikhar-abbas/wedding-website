@@ -7,7 +7,8 @@ var ADDRESS_HEADER = [
   "City",
   "State / Region",
   "Postal Code",
-  "Country"
+  "Country",
+  "Email"
 ];
 var MAX_BODY_LENGTH = 3000;
 var MAX_RECENT_ROWS = 50;
@@ -73,7 +74,8 @@ function handleAddress(payload) {
       guardSpreadsheetFormula(fields.city.value),
       guardSpreadsheetFormula(fields.region.value),
       guardSpreadsheetFormula(fields.postalCode.value),
-      guardSpreadsheetFormula(fields.country.value)
+      guardSpreadsheetFormula(fields.country.value),
+      guardSpreadsheetFormula(fields.email.value)
     ]);
   } catch (error) {
     console.error("Address storage failed", error);
@@ -134,6 +136,7 @@ var US_STATE_CODES = [
 ];
 var US_POSTAL_PATTERN = /^\d{5}(-\d{4})?$/;
 var INTERNATIONAL_POSTAL_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 -]{1,10}[A-Za-z0-9]$/;
+var EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Strips control characters, collapses whitespace and trims. Returns "" for non-strings.
 function normalizeText(value) {
@@ -150,6 +153,14 @@ function validateName(input) {
   var error = "";
   if (value === "") error = "Please enter your name.";
   else if (Array.from(value).length > 80) error = "Please keep your name to 80 characters or fewer.";
+  return { value: value, error: error };
+}
+
+function validateEmail(input) {
+  var value = normalizeText(input);
+  var error = "";
+  if (value === "") error = "Please enter your email address.";
+  else if (Array.from(value).length > 254 || !EMAIL_PATTERN.test(value)) error = "Please enter a valid email address.";
   return { value: value, error: error };
 }
 
@@ -214,6 +225,7 @@ function validateAddressFields(input) {
   var country = validateCountry(input.country);
   return {
     name: validateName(input.name),
+    email: validateEmail(input.email),
     addressLine1: validateAddressLine1(input.addressLine1),
     addressLine2: validateAddressLine2(input.addressLine2),
     city: validateCity(input.city),
@@ -298,6 +310,7 @@ function notifyOwner(fields, timestamp) {
       "State / Region: " + fields.region.value,
       "Postal code: " + fields.postalCode.value,
       "Country: " + fields.country.value,
+      "Email: " + fields.email.value,
       "Timestamp: " + timestamp.toISOString()
     ].join("\n");
     MailApp.sendEmail(recipient, subject, message);

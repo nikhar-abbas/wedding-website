@@ -17,6 +17,7 @@ const regionTextError = document.querySelector("#region-text-error");
 // Controls for each validated field, and the error element that shows its message.
 const inputs = {
   name: document.querySelector("#guest-name"),
+  email: document.querySelector("#guest-email"),
   addressLine1: document.querySelector("#address-line1"),
   addressLine2: document.querySelector("#address-line2"),
   city: document.querySelector("#city"),
@@ -25,6 +26,7 @@ const inputs = {
 };
 const errorElements = {
   name: document.querySelector("#name-error"),
+  email: document.querySelector("#email-error"),
   addressLine1: document.querySelector("#address-line1-error"),
   addressLine2: document.querySelector("#address-line2-error"),
   city: document.querySelector("#city-error"),
@@ -35,6 +37,7 @@ const errorElements = {
 // Maps each form control's name attribute to its field key.
 const keyByFieldName = {
   name: "name",
+  email: "email",
   "address-line1": "addressLine1",
   "address-line2": "addressLine2",
   city: "city",
@@ -62,6 +65,7 @@ const US_STATE_CODES = [
   "NY", "NC", "ND", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA",
   "WV", "WI", "WY",
 ];
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const US_POSTAL_PATTERN = /^\d{5}(-\d{4})?$/;
 const INTERNATIONAL_POSTAL_PATTERN = /^[A-Za-z0-9][A-Za-z0-9 -]{1,10}[A-Za-z0-9]$/;
 
@@ -80,6 +84,14 @@ function validateName(input) {
   let error = "";
   if (value === "") error = "Please enter your name.";
   else if (Array.from(value).length > 80) error = "Please keep your name to 80 characters or fewer.";
+  return { value, error };
+}
+
+function validateEmail(input) {
+  const value = normalizeText(input);
+  let error = "";
+  if (value === "") error = "Please enter your email address.";
+  else if (Array.from(value).length > 254 || !EMAIL_PATTERN.test(value)) error = "Please enter a valid email address.";
   return { value, error };
 }
 
@@ -141,6 +153,7 @@ function validateAddressFields(input) {
   const country = validateCountry(input.country);
   return {
     name: validateName(input.name),
+    email: validateEmail(input.email),
     addressLine1: validateAddressLine1(input.addressLine1),
     addressLine2: validateAddressLine2(input.addressLine2),
     city: validateCity(input.city),

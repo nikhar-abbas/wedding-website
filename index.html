@@ -95,6 +95,21 @@
               </div>
 
               <div class="form-field">
+                <label for="guest-email">Email</label>
+                <input
+                  id="guest-email"
+                  name="email"
+                  type="email"
+                  inputmode="email"
+                  autocomplete="email"
+                  maxlength="254"
+                  required
+                  aria-describedby="email-error"
+                >
+                <p class="field-error" id="email-error" aria-live="polite"></p>
+              </div>
+
+              <div class="form-field">
                 <label for="country">Country</label>
                 <select
                   id="country"

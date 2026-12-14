@@ -20,7 +20,7 @@ The script creates an `Addresses` sheet if needed and writes this header row
 when the sheet is empty:
 
 ```
-Timestamp, Name, Address Line 1, Address Line 2, City, State / Region, Postal Code, Country
+Timestamp, Name, Address Line 1, Address Line 2, City, State / Region, Postal Code, Country, Email
 ```
 
 ## Deploy steps
